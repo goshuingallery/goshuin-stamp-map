@@ -71,8 +71,6 @@ ul{list-style:none;padding:0 21px;margin:0}
 .row.current .main-name{color:var(--accent)}
 .to-google{display:grid;place-items:center;border:1px solid var(--rule);border-radius:10px;min-width:42px;height:42px;color:#405b7c}
 .to-google svg{width:21px;height:21px}
-#empty{padding:32px 15px;color:var(--muted);text-align:center}
-#empty button{display:block;margin:12px auto;color:var(--accent);font-weight:bold;padding:8px}
 #apply{display:none}
 main{grid-row:1 / -1;grid-column:2;position:relative;min-width:0;min-height:0;background:#dbe8f2;isolation:isolate}
 #map{width:100%;height:100%;position:absolute;inset:0;z-index:0;font:inherit}
@@ -265,7 +263,6 @@ dialog .line button{padding:6px 9px;background:var(--faint);font-weight:600;bord
       <button class="flex" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5 8a8 8 0 1 1 0 8"/></svg>초기화</button>
     </div>
     <ul id="list"></ul>
-    <div id="empty" hidden>조건에 맞는 장소가 없습니다.<button id="clear">전체 보기</button></div>
   </div>
   <button id="apply">지도 보기</button>
 </aside>
@@ -280,7 +277,8 @@ dialog .line button{padding:6px 9px;background:var(--faint);font-weight:600;bord
   <div class="guide">
     <h3>보고 싶은 곳만 남기기</h3>
     <p>처음에는 모든 분류가 보입니다. 상위 버튼을 누르면 그 안의 항목이 모두 켜집니다. 작은 버튼을 누르면 해당 항목이 빠지고, 한 번 더 누르면 다시 보입니다. 상위 버튼을 다시 누르면 묶음 전체가 꺼집니다.</p>
-    <p>여러 분류를 고르면 어느 하나에 속하는 곳이 모두 보입니다. 검색과 지역 조건은 그 결과에 적용합니다. 장소 이름을 누르면 지도에서, 오른쪽 핀을 누르면 구글 지도에서 열립니다.</p>
+    <p>여러 분류를 고르면 어느 하나에 속하는 곳이 모두 보입니다. 검색과 지역 조건은 그 결과에 적용합니다. 마지막 분류를 끄거나 검색·필터 결과가 없으면 현재 탭의 전체 장소가 바로 보입니다.</p>
+    <p>장소 이름을 누르면 지도에서, 오른쪽 핀을 누르면 구글 지도에서 열립니다.</p>
     <h3>신사 분류와 방문지 수</h3>
     <p>신사는 여러 분류에 속해도 한 번만 표시합니다. 이치노미야는 순배회 명단을 기준으로 한 나라에 여러 일궁이 있는 경우와 신일궁을 포함해 110곳을 수록했습니다. 스와 대사 네 곳처럼 실제로 따로 참배하는 곳은 각각 표시합니다.</p>
     <p>이십이사는 상칠사·중칠사·하팔사로 나뉩니다. 이세 내궁과 외궁, 가모 두 곳, 니우카와카미 세 곳을 구분해 지도에는 26곳이 표시됩니다.</p>
@@ -979,7 +977,7 @@ dialog .line button{padding:6px 9px;background:var(--faint);font-weight:600;bord
     for (const g of section.groups) for (const key of g.keys) keyGroup.set(key,g);
   }
   const newFilters = () => ({keys:null, prefecture:new Set(), text:'', lines:false});
-  // null means "initial view". An explicitly empty set must return zero results.
+  // null shows the entire tab without expanding the category buttons.
   const filters = {shrine:newFilters(),temple:newFilters()};
   const flags = item => item.route ? [item.route] : [
     ranks.includes(item.category) ? item.category : item.category==='이세 신궁 7소' ? 'ise' : null,
@@ -1116,10 +1114,9 @@ dialog .line button{padding:6px 9px;background:var(--faint);font-weight:600;bord
       list.append(line);
     }
     el('list').replaceChildren(list);
-    el('empty').hidden=visible.length>0;
     el('match-count').textContent=visible.length;
     el('kind').textContent=sections[mode].name;
-    el('apply').textContent=visible.length?visible.length+'곳 지도에서 보기':'지도 보기';
+    el('apply').textContent=visible.length+'곳 지도에서 보기';
   }
   function pressed(button,state){button.setAttribute('aria-pressed',String(state))}
   function toggle(set,key){if(set.has(key))set.delete(key);else set.add(key)}
@@ -1186,10 +1183,9 @@ dialog .line button{padding:6px 9px;background:var(--faint);font-weight:600;bord
       for(const child of sub.children)pressed(child,!!selected?.has(child.dataset.key));
     }
     el('select-all').disabled=selected?.size===section.keys.length;
-    el('select-none').disabled=selected?.size===0;
+    el('select-none').disabled=!selected;
     const notes=[];
     if(!selected)notes.push('전체 표시 중 · 분류를 누르면 해당 묶음만 보입니다.');
-    else if(!selected.size)notes.push('표시할 분류를 선택하세요.');
     else if(mode==='temple'){
       if(selected.has('a'))notes.push('삼하에 결원 사찰인 도요카와 이나리가 포함됩니다.');
       if(selected.has('d')||selected.has('e'))notes.push('출우는 수번·번외를 포함합니다.');
@@ -1226,10 +1222,23 @@ dialog .line button{padding:6px 9px;background:var(--faint);font-weight:600;bord
       return entry.haystack.includes(w);
     });
   }
-  function render(){
-    const f=filters[mode],regions=f.prefecture;
+  function restoreAll(editing=false){
+    filters[mode]=newFilters();
+    el('regions').open=false;
+    el('scroll').scrollTop=0;
+    // Keep an unfinished query in the focused input, outside the applied filters.
+    if(!editing)el('search').value='';
+  }
+  function render(editing=false){
+    let f=filters[mode];
     const words=f.text.normalize('NFKC').trim().replace(/(제|第)\s+(\d+)/g,'$1$2').replace(/(\d+)\s+(번|番)/g,'$1$2').split(/\s+/).map(normalize).filter(Boolean);
     visible=sections[mode].items.filter(item=>matches(item,words));
+    if(!visible.length){
+      restoreAll(editing);
+      f=filters[mode];
+      visible=sections[mode].items;
+    }
+    const regions=f.prefecture;
     syncGroups();
     for(const button of el('pref-buttons').children) {
       const key=button.dataset.value;
@@ -1261,15 +1270,24 @@ dialog .line button{padding:6px 9px;background:var(--faint);font-weight:600;bord
   }
   views.forEach(btn=>btn.onclick=()=>setMode(btn.dataset.mode));
   el('select-all').onclick=()=>{filters[mode].keys=new Set(sections[mode].keys);render()};
-  el('select-none').onclick=()=>{filters[mode].keys=new Set();render()};
-  el('search').oninput=event=>{filters[mode].text=event.target.value;render()};
+  el('select-none').onclick=el('reset').onclick=()=>{restoreAll();render()};
+  const searchBox=el('search');
+  searchBox.oninput=searchBox.oncompositionend=event=>{
+    if(event.isComposing || filters[mode].text===searchBox.value)return;
+    filters[mode].text=searchBox.value;
+    render(true);
+  };
+  function finishSearch(){
+    if(!filters[mode].text)searchBox.value='';
+  }
+  searchBox.onblur=finishSearch;
   el('search').onkeydown=event=>{
     if(event.key!=='Enter'||event.isComposing)return;
+    finishSearch();
     if(visible.length===1)selectPlace(visible[0]);
     else if(visible.length && map)setList(false);
   };
   el('show-lines').onchange=event=>{filters.temple.lines=event.target.checked;render()};
-  el('reset').onclick=el('clear').onclick=()=>{filters[mode]=newFilters();setMode(mode)};
   el('switch-view').onclick=()=>setList(!document.body.classList.contains('list-open'));
   el('apply').onclick=()=>setList(false);
   document.addEventListener('keydown',event=>{
@@ -1324,14 +1342,8 @@ dialog .line button{padding:6px 9px;background:var(--faint);font-weight:600;bord
     map.closePopup();
     layer.clearLayers();
     markers.clear();
-    el('fit').hidden=!visible.length;
-    el('fallback').hidden=visible.length>0;
-    if(!visible.length){
-      const reset=element('button','','전체 보기');
-      reset.onclick=el('clear').onclick;
-      el('fallback').replaceChildren('조건에 맞는 장소가 없습니다.',reset);
-      return;
-    }
+    el('fit').hidden=false;
+    el('fallback').hidden=true;
     if(mode==='temple' && filters.temple.lines)addLines();
     for(const item of visible){
       const pin=element('span','pin'+(item.num?' number':''));
