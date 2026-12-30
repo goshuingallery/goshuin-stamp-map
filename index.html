@@ -1,90 +1,172 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>전국 고슈인 신사 & 사찰 지도</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; height: 100vh; width: 100vw; overflow: hidden; color: #1e293b; background: #f8fafc; }
-    
-    #mobile-header { display: none; height: 56px; padding: 0 16px; background: #ffffff; border-bottom: 1px solid #e2e8f0; align-items: center; justify-content: space-between; z-index: 1001; }
-    #mobile-header h1 { font-size: 16px; font-weight: 700; color: #0f172a; }
-    .filter-toggle-btn { padding: 8px 14px; font-size: 13px; font-weight: 600; color: #ffffff; background: #2563eb; border: none; border-radius: 8px; cursor: pointer; }
-
-    #sidebar { width: 360px; height: 100%; padding: 20px; background: #ffffff; border-right: 1px solid #e2e8f0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; z-index: 1000; box-shadow: 2px 0 10px rgba(0,0,0,0.05); transition: transform 0.3s ease-in-out; }
-    .header-title h1 { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
-    .header-title p { font-size: 13px; color: #64748b; }
-    
-    .filter-group { display: flex; flex-direction: column; gap: 8px; }
-    .filter-group label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
-    .button-container { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow-y: auto; padding-right: 4px; }
-    
-    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; font-size: 13px; font-weight: 500; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 8px; cursor: pointer; min-height: 38px; touch-action: manipulation; }
-    .btn:active { background: #e2e8f0; }
-    .btn.active { background: #2563eb; color: #ffffff; border-color: #2563eb; font-weight: 600; }
-    .color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,0.15); flex-shrink: 0; }
-
-    .counter { font-size: 13px; color: #64748b; padding-top: 12px; border-top: 1px solid #e2e8f0; font-weight: 500; display: flex; justify-content: space-between; align-items: center; }
-    .counter span { color: #2563eb; font-weight: 700; font-size: 15px; }
-
-    .apply-btn { display: none; width: 100%; padding: 12px; font-size: 14px; font-weight: 700; color: #fff; background: #2563eb; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; }
-
-    #map { flex: 1; height: 100%; width: 100%; z-index: 1; }
-
-    .popup-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; color: #0f172a; }
-    .popup-card .badge { display: inline-block; padding: 3px 8px; font-size: 11px; font-weight: 600; color: #ffffff; border-radius: 4px; margin-bottom: 8px; }
-    .popup-card p { font-size: 12px; color: #475569; margin: 3px 0; }
-    .popup-card a { display: inline-block; margin-top: 8px; font-size: 12px; color: #2563eb; text-decoration: none; font-weight: 700; }
-
-    .custom-pin-icon { background: none; border: none; }
-
-    @media (max-width: 768px) {
-      body { flex-direction: column; }
-      #mobile-header { display: flex; }
-      #sidebar { position: fixed; top: 56px; left: 0; width: 100%; height: calc(100vh - 56px); transform: translateY(100%); border-right: none; box-shadow: none; }
-      #sidebar.open { transform: translateY(0); }
-      .apply-btn { display: block; }
-      .button-container { max-height: 140px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>고슈인 지도 · 신사와 사찰</title>
+<meta name="description" content="일본 신사와 순례 사찰을 따로 살펴보고, 고슈인을 받을 곳의 정보를 구글 지도에서 확인하세요.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192a40;--muted:#536579;--faint:#f3f6f9;--rule:#dce3ea;--accent:#b03729;--wash:#fff1ed;font:100%/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink)}
+body[data-mode="temple"]{--accent:#354b90;--wash:#eff3ff}
+body{margin:0;background:white;height:100vh;height:100dvh;display:grid;grid-template-columns:clamp(365px,31vw,420px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+button,input,a,summary{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button,summary{cursor:pointer;touch-action:manipulation}
+button,input{background:none;border:0;padding:0}
+button,a{transition:background-color .15s,color .15s}
+:focus-visible{outline:3px solid #1d6dcb;outline-offset:2px}
+svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+header,aside{position:relative;background:white;z-index:2;border-right:1px solid var(--rule);min-width:0}
+header{padding:22px 21px 16px}
+.brand,.line,.flex,.row,.view,.summary-value,.pop-meta{display:flex;align-items:center}
+.line{justify-content:space-between;gap:10px}
+.brand{gap:10px}
+.seal{display:grid;place-items:center;width:36px;height:36px;border-radius:9px;background:#b03729;color:white}
+.seal svg{width:26px;height:26px}
+h1{font-size:1.42rem;letter-spacing:-.045em;line-height:1.2;font-weight:800}
+#switch-view{display:none}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#eef2f6;border-radius:12px;padding:4px;margin-top:19px}
+.view{min-height:44px;justify-content:center;gap:7px;border-radius:9px;color:var(--muted);font-weight:700}
+.view svg{width:22px;height:22px}
+.view[aria-pressed="true"]{background:white;color:var(--accent);box-shadow:0 1px 4px #12294226}
+.total{font-size:.875rem;font-weight:650;font-variant-numeric:tabular-nums}
+aside{grid-row:2;display:flex;flex-direction:column;min-height:0;box-shadow:2px 10px 12px #18384b0a}
+#scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c8d0db transparent}
+#controls{padding:0 21px}
+.find{height:45px;display:flex;align-items:center;gap:10px;padding:0 13px;color:#647488;background:#fff;border:1px solid #cbd5e1;border-radius:10px}
+.find:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--wash)}
+.find input{min-width:0;width:100%;outline:0;color:var(--ink)}
+.find input::placeholder{color:#637184;font-size:.94rem}
+#category-title,summary,h2{font-size:.94rem;font-weight:700}
+.filter-caption{margin:19px 0 10px}
+.hint{font-size:.81rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:7px 6px}
+.chip{font-size:.875rem;background:white;padding:7px 10px;min-height:37px;border:1px solid var(--rule);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--wash);border-color:var(--accent);color:var(--accent);font-weight:700}
+.dot{display:inline-block;flex-shrink:0;width:9px;height:9px;background:var(--pin);border-radius:50%}
+details{margin:17px 0 0;border-block:1px solid var(--rule)}
+summary{display:flex;align-items:center;justify-content:space-between;list-style:none;min-height:50px;gap:12px}
+summary::-webkit-details-marker{display:none}
+.summary-value{gap:7px;color:var(--muted);font-size:.875rem;font-weight:500}
+summary svg{width:17px;height:17px}
+details[open] summary svg{transform:rotate(180deg)}
+#pref-buttons{max-height:min(35vh,280px);overflow:auto;padding:3px 3px 12px;scrollbar-width:thin}
+#pref-buttons .chip{padding:7px 9px}
+.results{position:sticky;top:0;z-index:1;background:#fff;padding:12px 21px 10px;border-bottom:1px solid var(--rule)}
+#match-count{color:var(--accent);font-variant-numeric:tabular-nums}
+#reset{font-size:.875rem;gap:5px;color:#465770;min-height:32px}
+#reset svg{height:16px;width:16px}
+#reset:disabled{opacity:.68;cursor:default}
+ul{list-style:none;padding:0 21px;margin:0}
+.row{gap:8px;min-height:76px;border-bottom:1px solid #e8edf1;padding:2px 0}
+.row:last-child{border:0}
+.row-main{flex:1;min-width:0;display:flex;align-items:baseline;text-align:left;gap:10px;padding:11px 0;line-height:1.4}
+.row-main .dot{position:relative;top:-1px}
+.info,.main-name,.sub{display:block}
+.main-name{font-size:1rem;font-weight:700;overflow-wrap:anywhere}
+.sub{font-size:.84rem;color:var(--muted);margin-top:4px}
+.row.current .main-name{color:var(--accent)}
+.to-google{display:grid;place-items:center;border:1px solid var(--rule);border-radius:10px;min-width:42px;height:42px;color:#405b7c}
+.to-google svg{width:21px;height:21px}
+#empty{padding:32px 15px;color:var(--muted);text-align:center}
+#empty button{display:block;margin:12px auto;color:var(--accent);font-weight:bold;padding:8px}
+#apply{display:none}
+main{grid-row:1 / -1;grid-column:2;position:relative;min-width:0;min-height:0;background:#dbe8f2;isolation:isolate}
+#map{width:100%;height:100%;position:absolute;inset:0;z-index:0;font:inherit}
+#fit{position:absolute;top:18px;right:18px;z-index:1;box-shadow:0 2px 10px #192a4026;border-radius:10px;padding:11px 14px;gap:7px;background:white;font-size:.875rem;font-weight:700}
+#fit svg{width:17px;height:17px}
+#fallback{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:18px 20px;border-radius:12px;background:white;box-shadow:0 4px 12px #13273b12;text-align:center;width:min(90%,345px)}
+#fallback button{display:block;margin:12px auto 0;color:var(--accent);font-weight:700}
+#map .leaflet-control-zoom{border:0;box-shadow:0 2px 10px #192a4026;overflow:hidden;border-radius:10px;margin:0 17px 14px 0}
+#map .leaflet-control-zoom a{width:40px;height:40px;line-height:40px;color:var(--ink)}
+#map .leaflet-control-attribution{font-size:.72rem;line-height:1.6}
+#map .leaflet-popup-content{margin:18px 19px 17px;font:1rem/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink)}
+#map .leaflet-popup-content-wrapper{border-radius:15px;box-shadow:0 3px 18px #172c4630}
+#map .leaflet-popup-close-button{width:34px;height:34px;font:1.5rem/34px sans-serif}
+.popup-card{width:clamp(184px,60vw,244px);overflow-wrap:anywhere}
+.pop-meta{gap:6px;font-size:.82rem;color:var(--muted);padding-right:12px;font-weight:600;flex-wrap:wrap}
+.popup-card h3{font-size:1.16rem;line-height:1.35;margin:10px 0 4px}
+#map .popup-card p{font-size:.91rem;color:#4a5c74;margin:4px 0}
+#map .popup-card .note{font-size:.82rem;margin-top:6px}
+#map .popup-card .open-google{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:14px;background:var(--accent);color:white;font-weight:700;font-size:.95rem;text-decoration:none;padding:11px;border-radius:9px}
+.pin-icon{display:grid;place-items:center;background:transparent;border:0}
+.pin{display:block;width:23px;height:23px;border:2px solid white;background:var(--pin);border-radius:50% 50% 50% 0;transform:translateY(-13px) rotate(-45deg);box-shadow:-1px 1px 5px #14243d66}
+.pin:before{content:"";background:white;border-radius:50%;width:7px;height:7px;display:block;margin:6px}
+.compact .pin{width:15px;height:15px;border-radius:50%;transform:none;box-shadow:0 1px 4px #14243d55}
+.compact .pin:before{display:none}
+.pin-icon:hover,.pin-icon:focus-visible,.pin-icon.chosen{z-index:10000!important}
+.pin-icon:hover .pin,.pin-icon:focus-visible .pin,.pin-icon.chosen .pin{outline:2px solid var(--pin);box-shadow:0 1px 5px #14243d80}
+@media(hover:hover){.chip:hover,.to-google:hover,#fit:hover{background:var(--faint)}.row-main:hover .main-name,#reset:enabled:hover,.to-google:hover{color:var(--accent)}#map .popup-card .open-google:hover{filter:brightness(.92)}}
+@media(max-width:768px){
+  body{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+  header{padding:calc(11px + env(safe-area-inset-top)) 16px 11px;border:0;border-bottom:1px solid var(--rule)}
+  .seal{width:31px;height:31px;border-radius:8px}.seal svg{width:22px;height:22px}
+  h1{font-size:1.2rem}
+  #switch-view{display:flex;gap:6px;color:var(--ink);border:1px solid var(--rule);border-radius:9px;min-height:37px;padding:6px 11px;font-weight:650;font-size:.875rem}
+  #switch-view svg{width:17px;height:17px}
+  .modes{margin-top:10px}.view{min-height:39px}
+  aside,main{grid-column:1;grid-row:2}
+  aside{display:none;border:0}body.list-open aside{display:flex}body.list-open main{visibility:hidden}
+  #controls{padding:15px 16px 0}ul{padding:0 16px}.results{padding:9px 16px}
+  .chip{min-height:40px}
+  #apply{display:block;border-radius:10px;margin:10px 16px calc(10px + env(safe-area-inset-bottom));padding:12px;background:var(--accent);color:white;font-weight:700}
+  #fit{top:12px;right:12px;padding:10px 12px}
+  #map .leaflet-control-zoom{margin-right:12px}
+  .compact .pin{height:13px;width:13px}
+}
+@media(max-height:510px) and (max-width:768px){
+  header{display:flex;align-items:center;gap:12px;padding:6px 12px}
+  .brand{display:none}.modes{flex:1;margin:0}.view{min-height:35px}
+  #apply{display:none}
+}
+</style>
 </head>
-<body>
-
-<div id="mobile-header">
-  <h1>신사/사찰 고슈인 지도</h1>
-  <button class="filter-toggle-btn" id="toggle-filter-btn" onclick="toggleSidebar()">필터 설정 ⚙️</button>
-</div>
-
-<div id="sidebar">
-  <div class="header-title">
-    <h1>고슈인 신사/사찰 지도</h1>
-    <p>근대사격 218개소 + 이세신궁 7소 + 순례 100개소</p>
+<body data-mode="shrine">
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="torii" viewBox="0 0 24 24"><path d="M2 4q10 3 20 0M4 7.4q8 1.7 16 0M3 12h18M7.5 8 6 21m10.5-13L18 21M12 8.3V12M4.8 21h2.4m9.6 0h2.4"/></symbol>
+  <symbol id="temple" viewBox="0 0 24 24"><path d="M12 2v2M3 9q6-1 9-5 3 4 9 5H3ZM7 9q-1 3-5 4h20q-4-1-5-4M6 13v7m12-7v7M10 20v-4h4v4M3 20h18"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-7 2v4"/></symbol>
+  <symbol id="map-icon" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3V6Zm7-3v15m6-12v15"/></symbol>
+</svg>
+<header>
+  <div class="line">
+    <div class="brand"><span class="seal"><svg aria-hidden="true"><use href="#map-icon"/></svg></span><h1>고슈인 지도</h1></div>
+    <button class="flex" id="switch-view" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true"><use href="#layers"/></svg><span>목록 · 필터</span></button>
   </div>
-
-  <div class="filter-group">
-    <label>사격 및 순례 구분 (다중 선택)</label>
-    <div class="button-container" id="category-buttons"></div>
+  <div class="modes" role="group" aria-label="장소 구분">
+    <button class="view" data-mode="shrine" aria-pressed="true"><svg aria-hidden="true"><use href="#torii"/></svg>신사<span class="total"></span></button>
+    <button class="view" data-mode="temple" aria-pressed="false"><svg aria-hidden="true"><use href="#temple"/></svg>사찰<span class="total"></span></button>
   </div>
-
-  <div class="filter-group">
-    <label>지역 (도도부현 - 북동→남서순)</label>
-    <div class="button-container" id="pref-buttons"></div>
+</header>
+<aside id="sidebar" aria-label="장소 목록과 필터">
+  <div id="scroll">
+    <div id="controls">
+      <label class="find"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.9"/><path d="m16 16 5 5"/></svg><input id="search" type="search" autocomplete="off" aria-label="이름 또는 지역 검색" placeholder="신사 이름 또는 지역 검색"></label>
+      <div class="line filter-caption"><span id="category-title">사격</span><span class="hint">여러 개 선택 가능</span></div>
+      <div id="category-buttons" class="chips" role="group" aria-labelledby="category-title"></div>
+      <details id="regions">
+        <summary>지역<span class="summary-value"><span id="region-value">전국</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+        <div id="pref-buttons" role="group" class="chips" aria-label="도도부현 선택"></div>
+      </details>
+    </div>
+    <div class="line results">
+      <h2 aria-live="polite"><span id="kind">신사</span> <span id="match-count"></span>곳</h2>
+      <button class="flex" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5 8a8 8 0 1 1 0 8"/></svg>초기화</button>
+    </div>
+    <ul id="list"></ul>
+    <div id="empty" hidden>조건에 맞는 장소가 없습니다.<button id="clear">전체 보기</button></div>
   </div>
-
-  <div class="counter">
-    <span>검색 결과</span>
-    <div><span id="match-count">0</span>개 항목</div>
-  </div>
-
-  <button class="apply-btn" onclick="toggleSidebar()">지도 보기 (결과 확인)</button>
-</div>
-
-<div id="map"></div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <button id="apply">지도 보기</button>
+</aside>
+<main aria-label="고슈인 지도">
+  <div id="map"></div>
+  <button hidden class="flex" id="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>전체 보기</button>
+  <div role="status" id="fallback" hidden></div>
+</main>
 <script>
   const categoryColors = {
     '관폐대사': '#dc2626',       
@@ -99,354 +181,6 @@
     '판동삼십삼개소': '#581c87', 
     '진부삼십사개소': '#111827'  
   };
-
-  const shrinesData = [
-    // === 이세신궁 고슈인 수여 7개소 (엄선 완료) ===
-    { name: "이세신궁 내궁 (황대신궁)", prefecture: "미에현", category: "이세신궁 별궁", lat: 34.4550, lng: 136.7258, note: "이세신궁 고슈인 수여 7소", url: "https://www.google.com/maps/place/Ise+Jingu+Naiku" },
-    { name: "이세신궁 외궁 (풍수수대신궁)", prefecture: "미에현", category: "이세신궁 별궁", lat: 34.4875, lng: 136.7036, note: "이세신궁 고슈인 수여 7소", url: "https://www.google.com/maps/place/Ise+Jingu+Geku" },
-    { name: "쓰키요미 궁 (내궁 별궁 - 月讀宮)", prefecture: "미에현", category: "이세신궁 별궁", lat: 34.4808, lng: 136.7233, note: "이세신궁 고슈인 수여 7소", url: "https://www.google.com/maps/place/Tsukiyomi-no-miya" },
-    { name: "야마토히메 궁 (내궁 별궁 - 倭姫宮)", prefecture: "미에현", category: "이세신궁 별궁", lat: 34.4875, lng: 136.7238, note: "이세신궁 고슈인 수여 7소", url: "https://www.google.com/maps/place/Yamatohime-no-miya" },
-    { name: "이자와 궁 (내궁 별궁 - 伊雑宮)", prefecture: "미에현", category: "이세신궁 별궁", lat: 34.3775, lng: 136.8083, note: "이세신궁 고슈인 수여 7소", url: "https://www.google.com/maps/place/Izawa-no-miya" },
-    { name: "다키하라 궁 (내궁 별궁 - 瀧原宮)", prefecture: "미에현", category: "이세신궁 별궁", lat: 34.3639, lng: 136.4258, note: "이세신궁 고슈인 수여 7소", url: "https://www.google.com/maps/place/Takihara-no-miya" },
-    { name: "쓰키요미 궁 (외궁 별궁 - 月夜見宮)", prefecture: "미에현", category: "이세신궁 별궁", lat: 34.4894, lng: 136.7033, note: "이세신궁 고슈인 수여 7소", url: "https://www.google.com/maps/place/Tsukiyomi-no-miya+Geku" },
-
-    // === 관폐대사 (67개소) ===
-    { name: "홋카이도 신궁", prefecture: "홋카이도", category: "관폐대사", lat: 43.0542, lng: 141.3078, note: "", url: "https://www.google.com/maps/place/Hokkaido+Shrine" },
-    { name: "Gassan Shrine", prefecture: "야마가타현", category: "관폐대사", lat: 38.5486, lng: 140.0275, note: "", url: "https://www.google.com/maps/place/Gassan+Shrine" },
-    { name: "가시마 신궁", prefecture: "이바라키현", category: "관폐대사", lat: 35.9686, lng: 140.6317, note: "", url: "https://www.google.com/maps/place/Kashima+Jingu" },
-    { name: "가토리 신궁", prefecture: "치바현", category: "관폐대사", lat: 35.8844, lng: 140.5283, note: "", url: "https://www.google.com/maps/place/Katori+Shrine" },
-    { name: "아와 신사", prefecture: "치바현", category: "관폐대사", lat: 34.9214, lng: 139.8406, note: "", url: "https://www.google.com/maps/place/Awa+Shrine" },
-    { name: "히카와 신사", prefecture: "사이타마현", category: "관폐대사", lat: 35.9164, lng: 139.6297, note: "", url: "https://www.google.com/maps/place/Hikawa+Shrine" },
-    { name: "히에 신사", prefecture: "도쿄도", category: "관폐대사", lat: 35.6747, lng: 139.7397, note: "", url: "https://www.google.com/maps/place/Hie+Shrine" },
-    { name: "메이지 신궁", prefecture: "도쿄도", category: "관폐대사", lat: 35.6764, lng: 139.6993, note: "", url: "https://www.google.com/maps/place/Meiji+Jingu" },
-    { name: "미시마타이샤", prefecture: "시즈오카현", category: "관폐대사", lat: 35.1222, lng: 138.9186, note: "", url: "https://www.google.com/maps/place/Mishima+Taisha" },
-    { name: "후지 산 본궁 센겐 대사", prefecture: "시즈오카현", category: "관폐대사", lat: 35.2261, lng: 138.6111, note: "", url: "https://www.google.com/maps/place/Fujisan+Hongu+Sengen+Taisha" },
-    { name: "스와 대사 가미샤 혼미야", prefecture: "나가노현", category: "관폐대사", lat: 35.9983, lng: 138.1189, note: "", url: "https://www.google.com/maps/place/Suwa+Taisha" },
-    { name: "스와 대사 시모샤 하루미야", prefecture: "나가노현", category: "관폐대사", lat: 36.0753, lng: 138.0911, note: "", url: "https://www.google.com/maps/place/Suwa+Taisha+Harumiya" },
-    { name: "아쓰타 신궁", prefecture: "아이치현", category: "관폐대사", lat: 35.1257, lng: 136.9090, note: "", url: "https://www.google.com/maps/place/Atsuta+Jingu" },
-    { name: "게히 신궁", prefecture: "후쿠이현", category: "관폐대사", lat: 35.6542, lng: 136.0742, note: "", url: "https://www.google.com/maps/place/Kehi+Jingu" },
-    { name: "히요시 타이샤", prefecture: "시가현", category: "관폐대사", lat: 35.0717, lng: 135.8681, note: "", url: "https://www.google.com/maps/place/Hiyoshi+Taisha" },
-    { name: "다케베 대사", prefecture: "시가현", category: "관폐대사", lat: 34.9786, lng: 135.9231, note: "", url: "https://www.google.com/maps/place/Takebe+Taisha" },
-    { name: "다가 신사", prefecture: "시가현", category: "관폐대사", lat: 35.2253, lng: 136.2911, note: "", url: "https://www.google.com/maps/place/Taga+Taisha" },
-    { name: "오미 신궁", prefecture: "시가현", category: "관폐대사", lat: 35.0322, lng: 135.8528, note: "", url: "https://www.google.com/maps/place/Omi+Jingu" },
-    { name: "히노쿠마 신사", prefecture: "와카야마현", category: "관폐대사", lat: 34.2269, lng: 135.1950, note: "", url: "https://www.google.com/maps/place/Hinokuma+Shrine" },
-    { name: "쿠니카카스 신사", prefecture: "와카야마현", category: "관폐대사", lat: 34.2271, lng: 135.1953, note: "", url: "https://www.google.com/maps/place/Kunikakasu+Shrine" },
-    { name: "가마야마 신사", prefecture: "와카야마현", category: "관폐대사", lat: 34.2003, lng: 135.2014, note: "", url: "https://www.google.com/maps/place/Kamayama+Shrine" },
-    { name: "쿠마노 혼구 타이샤", prefecture: "와카야마현", category: "관폐대사", lat: 33.8406, lng: 135.7733, note: "", url: "https://www.google.com/maps/place/Kumano+Hongu+Taisha" },
-    { name: "구마노 하야타마 타이샤", prefecture: "와카야마현", category: "관폐대사", lat: 33.7250, lng: 135.9922, note: "", url: "https://www.google.com/maps/place/Kumano+Hayatama+Taisha" },
-    { name: "Niutsuhime Shrine", prefecture: "와카야마현", category: "관폐대사", lat: 34.2642, lng: 135.5211, note: "", url: "https://www.google.com/maps/place/Niutsuhime+Shrine" },
-    { name: "가미가모 신사", prefecture: "교토부", category: "관폐대사", lat: 35.0601, lng: 135.7525, note: "", url: "https://www.google.com/maps/place/Kamigamo+Shrine" },
-    { name: "가모미오야 신사 (시모가모)", prefecture: "교토부", category: "관폐대사", lat: 35.0389, lng: 135.7731, note: "", url: "https://www.google.com/maps/place/Shimogamo+Shrine" },
-    { name: "이와시미즈 하치만궁", prefecture: "교토부", category: "관폐대사", lat: 34.8794, lng: 135.7003, note: "", url: "https://www.google.com/maps/place/Iwashimizu+Hachimangu" },
-    { name: "마쓰오 대사", prefecture: "교토부", category: "관폐대사", lat: 35.0003, lng: 135.6853, note: "", url: "https://www.google.com/maps/place/Matsunoo+Taisha" },
-    { name: "히라노 신사", prefecture: "교토부", category: "관폐대사", lat: 35.0319, lng: 135.7317, note: "", url: "https://www.google.com/maps/place/Hirano+Shrine" },
-    { name: "후시미 이나리 신사", prefecture: "교토부", category: "관폐대사", lat: 34.9671, lng: 135.7727, note: "", url: "https://www.google.com/maps/place/Fushimi+Inari+Taisha" },
-    { name: "헤이안 신궁", prefecture: "교토부", category: "관폐대사", lat: 35.0161, lng: 135.7822, note: "", url: "https://www.google.com/maps/place/Heian+Jingu" },
-    { name: "야사카 신사", prefecture: "교토부", category: "관폐대사", lat: 35.0036, lng: 135.7786, note: "", url: "https://www.google.com/maps/place/Yasaka+Shrine" },
-    { name: "시라미네 신궁", prefecture: "교토부", category: "관폐대사", lat: 35.0289, lng: 135.7514, note: "", url: "https://www.google.com/maps/place/Shiramine+Jingu" },
-    { name: "오미와 신사", prefecture: "나라현", category: "관폐대사", lat: 34.5331, lng: 135.8528, note: "", url: "https://www.google.com/maps/place/Omiwa+Shrine" },
-    { name: "오야마토 신사", prefecture: "나라현", category: "관폐대사", lat: 34.5714, lng: 135.8286, note: "", url: "https://www.google.com/maps/place/Oyamato+Shrine" },
-    { name: "이소노카미 신궁", prefecture: "나라현", category: "관폐대사", lat: 34.5986, lng: 135.8506, note: "", url: "https://www.google.com/maps/place/Isonokami+Jingu" },
-    { name: "카스가타이샤", prefecture: "나라현", category: "관폐대사", lat: 34.6814, lng: 135.8483, note: "", url: "https://www.google.com/maps/place/Kasuga+Taisha" },
-    { name: "Hirose Taisha", prefecture: "나라현", category: "관폐대사", lat: 34.5828, lng: 135.7339, note: "", url: "https://www.google.com/maps/place/Hirose+Taisha" },
-    { name: "Tatsuta Taisha", prefecture: "나라현", category: "관폐대사", lat: 34.5806, lng: 135.6872, note: "", url: "https://www.google.com/maps/place/Tatsuta+Taisha" },
-    { name: "니우카와카미 신사 중사", prefecture: "나라현", category: "관폐대사", lat: 34.3833, lng: 135.9614, note: "", url: "https://www.google.com/maps/place/Niu+Kawakami+Shrine" },
-    { name: "니우카와카미 신사 상사", prefecture: "나라현", category: "관폐대사", lat: 34.3325, lng: 136.0272, note: "", url: "https://www.google.com/maps/place/Niu+Kawakami+Upper+Shrine" },
-    { name: "니우카와카미 신사 하사", prefecture: "나라현", category: "관폐대사", lat: 34.3092, lng: 135.8347, note: "", url: "https://www.google.com/maps/place/Niu+Kawakami+Lower+Shrine" },
-    { name: "가시하라 신궁", prefecture: "나라현", category: "관폐대사", lat: 34.4878, lng: 135.7856, note: "", url: "https://www.google.com/maps/place/Kashihara+Jingu" },
-    { name: "요시노 신궁", prefecture: "나라현", category: "관폐대사", lat: 34.3794, lng: 135.8458, note: "", url: "https://www.google.com/maps/place/Yoshino+Jingu" },
-    { name: "히라오카 신사", prefecture: "오사카부", category: "관폐대사", lat: 34.6672, lng: 135.6517, note: "", url: "https://www.google.com/maps/place/Hiraoka+Shrine" },
-    { name: "오오토리 타이샤 신사", prefecture: "오사카부", category: "관폐대사", lat: 34.5342, lng: 135.4597, note: "", url: "https://www.google.com/maps/place/Otori+Taisha" },
-    { name: "스미요시 신사", prefecture: "오사카부", category: "관폐대사", lat: 34.6131, lng: 135.4925, note: "", url: "https://www.google.com/maps/place/Sumiyoshi+Taisha" },
-    { name: "이쿠쿠니타마 신사", prefecture: "오사카부", category: "관폐대사", lat: 34.6653, lng: 135.5139, note: "", url: "https://www.google.com/maps/place/Ikukunitama+Shrine" },
-    { name: "미나세진구", prefecture: "오사카부", category: "관폐대사", lat: 34.8825, lng: 135.6706, note: "", url: "https://www.google.com/maps/place/Minase+Jingu" },
-    { name: "히로타 신사", prefecture: "효고현", category: "관폐대사", lat: 34.7539, lng: 135.3469, note: "", url: "https://www.google.com/maps/place/Hirota+Shrine" },
-    { name: "이자나기 신궁", prefecture: "효고현", category: "관폐대사", lat: 34.4606, lng: 134.8522, note: "", url: "https://www.google.com/maps/place/Izanagi+Jingu" },
-    { name: "이즈모타이샤", prefecture: "시마네현", category: "관폐대사", lat: 35.4022, lng: 132.6853, note: "", url: "https://www.google.com/maps/place/Izumo+Taisha" },
-    { name: "아카마신궁", prefecture: "야마구치현", category: "관폐대사", lat: 33.9592, lng: 130.9458, note: "", url: "https://www.google.com/maps/place/Akama+Jingu" },
-    { name: "카시이구(향추궁)", prefecture: "후쿠오카현", category: "관폐대사", lat: 33.6528, lng: 130.4519, note: "", url: "https://www.google.com/maps/place/Kashii-gu" },
-    { name: "무나카타 대사", prefecture: "후쿠오카현", category: "관폐대사", lat: 33.8311, lng: 130.5144, note: "", url: "https://www.google.com/maps/place/Munakata+Taisha" },
-    { name: "하코자키 궁", prefecture: "후쿠오카현", category: "관폐대사", lat: 33.6144, lng: 130.4228, note: "", url: "https://www.google.com/maps/place/Hakozakigu" },
-    { name: "고라타이샤", prefecture: "후쿠오카현", category: "관폐대사", lat: 33.2981, lng: 130.5694, note: "", url: "https://www.google.com/maps/place/Kora+Taisha" },
-    { name: "아소 신사", prefecture: "구마모토현", category: "관폐대사", lat: 32.9481, lng: 131.1161, note: "", url: "https://www.google.com/maps/place/Aso+Shrine" },
-    { name: "우사 신궁", prefecture: "오이타현", category: "관폐대사", lat: 33.5264, lng: 131.3742, note: "", url: "https://www.google.com/maps/place/Usa+Jingu" },
-    { name: "미야자키 신궁", prefecture: "미야자키현", category: "관폐대사", lat: 31.9381, lng: 131.4219, note: "", url: "https://www.google.com/maps/place/Miyazaki+Jingu" },
-    { name: "우도신궁", prefecture: "미야자키현", category: "관폐대사", lat: 31.6506, lng: 131.4667, note: "", url: "https://www.google.com/maps/place/Udo+Jingu" },
-    { name: "키리시마 신궁", prefecture: "카고시마현", category: "관폐대사", lat: 31.8581, lng: 130.8692, note: "", url: "https://www.google.com/maps/place/Kirishima+Jingu" },
-    { name: "가고시마 신사", prefecture: "카고시마현", category: "관폐대사", lat: 31.7533, lng: 130.5986, note: "", url: "https://www.google.com/maps/place/Kagoshima+Shrine" },
-
-    // === 국폐대사 (12개소) ===
-    { name: "Chokaisanomonoimi Shrine", prefecture: "야마가타현", category: "국폐대사", lat: 39.0203, lng: 139.8786, note: "", url: "https://www.google.com/maps/place/Chokaisan+Monoimi+Shrine" },
-    { name: "Tado Taisha", prefecture: "미에현", category: "국폐대사", lat: 35.1328, lng: 136.6264, note: "", url: "https://www.google.com/maps/place/Tado+Taisha" },
-    { name: "난구 대사", prefecture: "기후현", category: "국폐대사", lat: 35.3619, lng: 136.5239, note: "", url: "https://www.google.com/maps/place/Nangu+Taisha" },
-    { name: "Keta Taisha", prefecture: "이시카와현", category: "국폐대사", lat: 36.8908, lng: 136.7725, note: "", url: "https://www.google.com/maps/place/Keta+Taisha" },
-    { name: "Kumano Taisha", prefecture: "시마네현", category: "국폐대사", lat: 35.3853, lng: 133.0903, note: "", url: "https://www.google.com/maps/place/Kumano+Taisha" },
-    { name: "Sada Shrine", prefecture: "시마네현", category: "국폐대사", lat: 35.5036, lng: 132.9667, note: "", url: "https://www.google.com/maps/place/Sada+Shrine" },
-    { name: "오야마즈미 신사", prefecture: "에히메현", category: "국폐대사", lat: 34.2483, lng: 133.0064, note: "", url: "https://www.google.com/maps/place/Oyamazumi+Shrine" },
-    { name: "Chiriku Hachimangu", prefecture: "사가현", category: "국폐대사", lat: 33.3411, lng: 130.4358, note: "", url: "https://www.google.com/maps/place/Chiriku+Hachimangu" },
-    { name: "후지사키 하치만궁", prefecture: "구마모토현", category: "국폐대사", lat: 32.8092, lng: 130.7183, note: "", url: "https://www.google.com/maps/place/Fujisaki+Hachiman-gu" },
-    { name: "Yusuhara Hachimangu", prefecture: "오이타현", category: "국폐대사", lat: 33.2458, lng: 131.5581, note: "", url: "https://www.google.com/maps/place/Yusuhara+Hachimangu" },
-    { name: "도농 신사", prefecture: "미야자키현", category: "국폐대사", lat: 32.3006, lng: 131.5647, note: "", url: "https://www.google.com/maps/place/Tono+Shrine" },
-    { name: "Hirakiki Shrine", prefecture: "카고시마현", category: "국폐대사", lat: 31.2333, lng: 130.5286, note: "", url: "https://www.google.com/maps/place/Hirakiki+Shrine" },
-
-    // === 관폐중사 및 국폐중사 ===
-    { name: "가네사나 신사", prefecture: "사이타마현", category: "관폐중사", lat: 36.1750, lng: 139.0806, note: "", url: "https://www.google.com/maps/place/Kanasana+Shrine" },
-    { name: "가마쿠라 궁", prefecture: "카나가와현", category: "관폐중사", lat: 35.3267, lng: 139.5647, note: "", url: "https://www.google.com/maps/place/Kamakura+Jingu" },
-    { name: "Iinoya-gu", prefecture: "시즈오카현", category: "관폐중사", lat: 34.8236, lng: 137.6628, note: "", url: "https://www.google.com/maps/place/Iinoya-gu" },
-    { name: "가네가사키구", prefecture: "후쿠이현", category: "관폐중사", lat: 35.6603, lng: 136.0725, note: "", url: "https://www.google.com/maps/place/Kanegasakigu" },
-    { name: "미카미 신사", prefecture: "시가현", category: "관폐중사", lat: 35.0522, lng: 136.0394, note: "", url: "https://www.google.com/maps/place/Mikami+Shrine" },
-    { name: "기타노텐만구", prefecture: "교토부", category: "관폐중사", lat: 35.0315, lng: 135.7351, note: "", url: "https://www.google.com/maps/place/Kitano+Tenmangu" },
-    { name: "요시다 신사", prefecture: "교토부", category: "관폐중사", lat: 35.0236, lng: 135.7836, note: "", url: "https://www.google.com/maps/place/Yoshida+Shrine" },
-    { name: "오하라노 신사", prefecture: "교토부", category: "관폐중사", lat: 34.9608, lng: 135.6569, note: "", url: "https://www.google.com/maps/place/Oharano+Shrine" },
-    { name: "기후네 신사", prefecture: "교토부", category: "관폐중사", lat: 35.1217, lng: 135.7628, note: "", url: "https://www.google.com/maps/place/Kifune+Shrine" },
-    { name: "우메노미야 타이샤", prefecture: "교토부", category: "관폐중사", lat: 35.0006, lng: 135.7036, note: "", url: "https://www.google.com/maps/place/Umenomiya+Taisha" },
-    { name: "자마 신사", prefecture: "오사카부", category: "관폐중사", lat: 34.6817, lng: 135.5008, note: "", url: "https://www.google.com/maps/place/Zama+Shrine" },
-    { name: "이쿠타 신사", prefecture: "효고현", category: "관폐중사", lat: 34.6953, lng: 135.1906, note: "", url: "https://www.google.com/maps/place/Ikuta+Shrine" },
-    { name: "Nagata Jinja", prefecture: "효고현", category: "관폐중사", lat: 34.6675, lng: 135.1481, note: "", url: "https://www.google.com/maps/place/Nagata+Shrine" },
-    { name: "Watatsumi Shrine (Kai Jinja)", prefecture: "효고현", category: "관폐중사", lat: 34.6294, lng: 135.0531, note: "", url: "https://www.google.com/maps/place/Kai+Jinja" },
-    { name: "쿠마노 나치 타이샤", prefecture: "와카야마현", category: "관폐중사", lat: 33.6683, lng: 135.8906, note: "", url: "https://www.google.com/maps/place/Kumano+Nachi+Taisha" },
-    { name: "이다키소 신사", prefecture: "와카야마현", category: "관폐중사", lat: 34.2025, lng: 135.2289, note: "", url: "https://www.google.com/maps/place/Itakiso+Shrine" },
-    { name: "키비츠 신사", prefecture: "오카야마현", category: "관폐중사", lat: 34.6711, lng: 133.8503, note: "", url: "https://www.google.com/maps/place/Kibitsu+Shrine" },
-    { name: "이쓰쿠시마 신사", prefecture: "히로시마현", category: "관폐중사", lat: 34.2958, lng: 132.3197, note: "", url: "https://www.google.com/maps/place/Itsukushima+Shrine" },
-    { name: "Sumiyoshi Shrine", prefecture: "야마구치현", category: "관폐중사", lat: 34.0006, lng: 130.9536, note: "", url: "https://www.google.com/maps/place/Sumiyoshi+Shrine" },
-    { name: "다자이후 텐만구", prefecture: "후쿠오카현", category: "관폐중사", lat: 33.5194, lng: 130.5347, note: "", url: "https://www.google.com/maps/place/Dazaifu+Tenmangu" },
-    { name: "Hikosan Jingu", prefecture: "후쿠오카현", category: "관폐중사", lat: 33.4808, lng: 130.9286, note: "", url: "https://www.google.com/maps/place/Hikosan+Jingu" },
-    { name: "야쓰시로구", prefecture: "구마모토현", category: "관폐중사", lat: 32.5086, lng: 130.6003, note: "", url: "https://www.google.com/maps/place/Yatsushirogu" },
-    { name: "하코다테 하치만궁", prefecture: "홋카이도", category: "국폐중사", lat: 41.7583, lng: 140.7161, note: "", url: "https://www.google.com/maps/place/Hakodate+Hachimangu" },
-    { name: "Shiwahiko Shrine", prefecture: "미야기현", category: "국폐중사", lat: 38.3181, lng: 141.0264, note: "", url: "https://www.google.com/maps/place/Shiwahiko+Shrine" },
-    { name: "시오가마 신사", prefecture: "미야기현", category: "국폐중사", lat: 38.3186, lng: 141.0267, note: "", url: "https://www.google.com/maps/place/Shiogama+Shrine" },
-    { name: "Koshio Shrine", prefecture: "아키타현", category: "국폐중사", lat: 39.7547, lng: 140.0664, note: "", url: "https://www.google.com/maps/place/Koshio+Shrine" },
-    { name: "Yudonosan Shrine", prefecture: "야마가타현", category: "국폐중사", lat: 38.5367, lng: 139.9822, note: "", url: "https://www.google.com/maps/place/Yudonosan+Shrine" },
-    { name: "데와삼산신사", prefecture: "야마가타현", category: "국폐중사", lat: 38.7067, lng: 139.9617, note: "", url: "https://www.google.com/maps/place/Dewa+Sanzan+Shrine" },
-    { name: "Isasumi Shrine", prefecture: "후쿠시마현", category: "국폐중사", lat: 37.4533, lng: 139.8539, note: "", url: "https://www.google.com/maps/place/Isasumi+Shrine" },
-    { name: "Baba Tsutsukowake Shrine", prefecture: "후쿠시마현", category: "국폐중사", lat: 37.0369, lng: 140.4022, note: "", url: "https://www.google.com/maps/place/Tsutsukowake+Shrine" },
-    { name: "Yatsuki Tsutsukowake Shrine", prefecture: "후쿠시마현", category: "국폐중사", lat: 37.0097, lng: 140.3958, note: "", url: "https://www.google.com/maps/place/Yatsuki+Tsutsukowake+Shrine" },
-    { name: "Sakatsura Isosaki Shrine", prefecture: "이바라키현", category: "국폐중사", lat: 36.3606, lng: 140.6022, note: "", url: "https://www.google.com/maps/place/Sakatsura+Isosaki+Shrine" },
-    { name: "오아라이정 이소사키신사", prefecture: "이바라키현", category: "국폐중사", lat: 36.3158, lng: 140.5878, note: "", url: "https://www.google.com/maps/place/Oarai+Isosaki+Shrine" },
-    { name: "우쓰노미야 후타라산 신사", prefecture: "토치기현", category: "국폐중사", lat: 36.5619, lng: 139.8825, note: "", url: "https://www.google.com/maps/place/Utsunomiya+Futarasan+Shrine" },
-    { name: "닛코 후타라산 신사", prefecture: "토치기현", category: "국폐중사", lat: 36.7583, lng: 139.5964, note: "", url: "https://www.google.com/maps/place/Futarasan+Shrine" },
-    { name: "누키사키 신사", prefecture: "군마현", category: "국폐중사", lat: 36.2589, lng: 138.8808, note: "", url: "https://www.google.com/maps/place/Nukisaki+Shrine" },
-    { name: "다마사키 신사", prefecture: "치바현", category: "국폐중사", lat: 35.3728, lng: 140.3872, note: "", url: "https://www.google.com/maps/place/Tamasaki+Shrine" },
-    { name: "쓰루가오카하치만궁", prefecture: "카나가와현", category: "국폐중사", lat: 35.3261, lng: 139.5564, note: "", url: "https://www.google.com/maps/place/Tsurugaoka+Hachimangu" },
-    { name: "사무카와 신사", prefecture: "카나가와현", category: "국폐중사", lat: 35.3789, lng: 139.3828, note: "", url: "https://www.google.com/maps/place/Samukawa+Shrine" },
-    { name: "야히코 신사", prefecture: "니가타현", category: "국폐중사", lat: 37.7067, lng: 138.8258, note: "", url: "https://www.google.com/maps/place/Yahiko+Shrine" },
-    { name: "Oyama Shrine Peak Sanctuary", prefecture: "토야마현", category: "국폐중사", lat: 36.5742, lng: 137.6186, note: "", url: "https://www.google.com/maps/place/Oyama+Shrine" },
-    { name: "Etchu Takase Shrine", prefecture: "토야마현", category: "국폐중사", lat: 36.5647, lng: 136.9536, note: "", url: "https://www.google.com/maps/place/Takase+Shrine" },
-    { name: "이미즈 신사", prefecture: "토야마현", category: "국폐중사", lat: 36.7553, lng: 137.0206, note: "", url: "https://www.google.com/maps/place/Imizu+Shrine" },
-    { name: "시라야마 히메 신사", prefecture: "이시카와현", category: "국폐중사", lat: 36.4389, lng: 136.6342, note: "", url: "https://www.google.com/maps/place/Shirayama+Hime+Shrine" },
-    { name: "Wakasahime Shrine", prefecture: "후쿠이현", category: "국폐중사", lat: 35.4658, lng: 135.7508, note: "", url: "https://www.google.com/maps/place/Wakasahime+Shrine" },
-    { name: "Wakasahiko Shrine", prefecture: "후쿠이현", category: "국폐중사", lat: 35.4497, lng: 135.7558, note: "", url: "https://www.google.com/maps/place/Wakasahiko+Shrine" },
-    { name: "가와구치 아사마 신사", prefecture: "야마나시현", category: "국폐중사", lat: 35.5297, lng: 138.7758, note: "", url: "https://www.google.com/maps/place/Kawaguchi+Asama+Shrine" },
-    { name: "Togakushi-Jinja Chusha", prefecture: "나가노현", category: "국폐중사", lat: 36.7428, lng: 138.0844, note: "", url: "https://www.google.com/maps/place/Togakushi+Shrine" },
-    { name: "이쿠시마타루시마 신사", prefecture: "나가노현", category: "국폐중사", lat: 36.3533, lng: 138.2258, note: "", url: "https://www.google.com/maps/place/Ikushimatarushima+Shrine" },
-    { name: "히다 이치노미야 미나시 신사", prefecture: "기후현", category: "국폐중사", lat: 36.0886, lng: 137.2528, note: "", url: "https://www.google.com/maps/place/Minashi+Shrine" },
-    { name: "Kanbe Shrine", prefecture: "시즈오카현", category: "국폐중사", lat: 34.9842, lng: 138.3758, note: "", url: "https://www.google.com/maps/place/Kanbe+Shrine" },
-    { name: "이즈산 신사", prefecture: "시즈오카현", category: "국폐중사", lat: 35.1169, lng: 139.0808, note: "", url: "https://www.google.com/maps/place/Izusan+Shrine" },
-    { name: "오쿠니 신사", prefecture: "시즈오카현", category: "국폐중사", lat: 34.8258, lng: 137.8967, note: "", url: "https://www.google.com/maps/place/Okuni+Shrine" },
-    { name: "마스미다 신사", prefecture: "아이치현", category: "국폐중사", lat: 35.3061, lng: 136.8003, note: "", url: "https://www.google.com/maps/place/Masumida+Shrine" },
-    { name: "오와리 오쿠니미타마 신사", prefecture: "아이치현", category: "국폐중사", lat: 35.2536, lng: 136.8089, note: "", url: "https://www.google.com/maps/place/Konomiya+Shrine" },
-    { name: "츠시마 신사", prefecture: "아이치현", category: "국폐중사", lat: 35.1783, lng: 136.7183, note: "", url: "https://www.google.com/maps/place/Tsushima+Shrine" },
-    { name: "Oagata Shrine", prefecture: "아이치현", category: "국폐중사", lat: 35.3181, lng: 136.9692, note: "", url: "https://www.google.com/maps/place/Oagata+Shrine" },
-    { name: "아에쿠니 신사", prefecture: "미에현", category: "국폐중사", lat: 34.7869, lng: 136.1367, note: "", url: "https://www.google.com/maps/place/Aekuni+Shrine" },
-    { name: "모토이세 코노신사", prefecture: "교토부", category: "국폐중사", lat: 35.5828, lng: 135.1969, note: "", url: "https://www.google.com/maps/place/Kono+Shrine" },
-    { name: "이즈모 대신궁", prefecture: "교토부", category: "국폐중사", lat: 35.0561, lng: 135.5539, note: "", url: "https://www.google.com/maps/place/Izumo+Daijingu" },
-    { name: "Iwa Shrine", prefecture: "효고현", category: "국폐중사", lat: 35.1583, lng: 134.5772, note: "", url: "https://www.google.com/maps/place/Iwa+Shrine" },
-    { name: "이즈시 신사", prefecture: "효고현", category: "국폐중사", lat: 35.4744, lng: 134.8778, note: "", url: "https://www.google.com/maps/place/Izushi+Shrine" },
-    { name: "우베 신사", prefecture: "돗토리현", category: "국폐중사", lat: 35.4839, lng: 134.2583, note: "", url: "https://www.google.com/maps/place/Ube+Shrine" },
-    { name: "Shitori Shrine", prefecture: "돗토리현", category: "국폐중사", lat: 35.4747, lng: 133.8828, note: "", url: "https://www.google.com/maps/place/Shitori+Shrine" },
-    { name: "미호 신사", prefecture: "시마네현", category: "국폐중사", lat: 35.5619, lng: 133.3150, note: "", url: "https://www.google.com/maps/place/Miho+Shrine" },
-    { name: "Mizuwakasu Shrine", prefecture: "시마네현", category: "국폐중사", lat: 36.2306, lng: 133.2206, note: "", url: "https://www.google.com/maps/place/Mizuwakasu+Shrine" },
-    { name: "Susa Shrine", prefecture: "시마네현", category: "국폐중사", lat: 35.2128, lng: 132.7214, note: "", url: "https://www.google.com/maps/place/Susa+Shrine" },
-    { name: "Mononobe Shrine", prefecture: "시마네현", category: "국폐중사", lat: 35.1881, lng: 132.5186, note: "", url: "https://www.google.com/maps/place/Mononobe+Shrine" },
-    { name: "히노사키신사", prefecture: "시마네현", category: "국폐중사", lat: 35.4328, lng: 132.6289, note: "", url: "https://www.google.com/maps/place/Hinosaki+Shrine" },
-    { name: "키비츠히코 신사", prefecture: "오카야마현", category: "국폐중사", lat: 34.6781, lng: 133.8647, note: "", url: "https://www.google.com/maps/place/Kibitsuhiko+Shrine" },
-    { name: "Kibitsu Jinja", prefecture: "오카야마현", category: "국폐중사", lat: 34.5683, lng: 133.2458, note: "", url: "https://www.google.com/maps/place/Kibitsu+Jinja+Bingo" },
-    { name: "Ani Shrine", prefecture: "오카야마현", category: "국폐중사", lat: 34.6739, lng: 134.0042, note: "", url: "https://www.google.com/maps/place/Ani+Shrine" },
-    { name: "Nakayama Shrine", prefecture: "오카야마현", category: "국폐중사", lat: 35.0972, lng: 134.0008, note: "", url: "https://www.google.com/maps/place/Nakayama+Shrine" },
-    { name: "Nunakuma Shrine", prefecture: "히로시마현", category: "국폐중사", lat: 34.3811, lng: 133.3800, note: "", url: "https://www.google.com/maps/place/Nunakuma+Shrine" },
-    { name: "Hayatani Shrine", prefecture: "히로시마현", category: "국폐중사", lat: 34.3644, lng: 132.3167, note: "", url: "https://www.google.com/maps/place/Hayatani+Shrine" },
-    { name: "Iminomiya Shrine", prefecture: "야마구치현", category: "국폐중사", lat: 33.9961, lng: 130.9858, note: "", url: "https://www.google.com/maps/place/Iminomiya+Shrine" },
-    { name: "Tamanoya Shrine", prefecture: "야마구치현", category: "국폐중사", lat: 34.1333, lng: 131.5167, note: "", url: "https://www.google.com/maps/place/Tamanoya+Shrine" },
-    { name: "오오사히코 신사", prefecture: "도쿠시마현", category: "국폐중사", lat: 34.1611, lng: 134.4608, note: "", url: "https://www.google.com/maps/place/Oasahiko+Shrine" },
-    { name: "Imbe Shrine", prefecture: "도쿠시마현", category: "국폐중사", lat: 34.0531, lng: 134.5367, note: "", url: "https://www.google.com/maps/place/Imbe+Shrine" },
-    { name: "고토히라궁", prefecture: "카가와현", category: "국폐중사", lat: 34.1839, lng: 133.8122, note: "", url: "https://www.google.com/maps/place/Kotohiragu" },
-    { name: "타무라 신사", prefecture: "카가와현", category: "국폐중사", lat: 34.2869, lng: 134.0519, note: "", url: "https://www.google.com/maps/place/Tamura+Shrine" },
-    { name: "Isono Shrine", prefecture: "에히메현", category: "국폐중사", lat: 33.9031, lng: 133.1814, note: "", url: "https://www.google.com/maps/place/Isono+Shrine" },
-    { name: "도사 신사", prefecture: "고치현", category: "국폐중사", lat: 33.5925, lng: 133.5714, note: "", url: "https://www.google.com/maps/place/Tosa+Shrine" },
-    { name: "Tashima Shrine", prefecture: "사가현", category: "국폐중사", lat: 33.5539, lng: 129.8703, note: "", url: "https://www.google.com/maps/place/Tashima+Shrine" },
-    { name: "가이진 신사 (해신신사)", prefecture: "나가사키현", category: "국폐중사", lat: 34.4276, lng: 129.3323, note: "쓰시마", url: "https://www.google.com/maps/place/Kaijin+Shrine" },
-    { name: "아메노타나가오 신사", prefecture: "나가사키현", category: "국폐중사", lat: 33.7719, lng: 129.6865, note: "이키섬", url: "https://www.google.com/maps/place/Amanotanagao+Shrine" },
-    { name: "스와 신사", prefecture: "나가사키현", category: "국폐중사", lat: 32.7523, lng: 129.8817, note: "", url: "https://www.google.com/maps/place/Suwa+Shrine" },
-    { name: "Sasamuta Shrine", prefecture: "오이타현", category: "국폐중사", lat: 33.1758, lng: 131.5831, note: "", url: "https://www.google.com/maps/place/Sasamuta+Shrine" },
-    { name: "닛타 신사", prefecture: "카고시마현", category: "국폐중사", lat: 31.8269, lng: 130.2917, note: "", url: "https://www.google.com/maps/place/Nitta+Shrine" },
-
-    // === 별격관폐사 (28개소) ===
-    { name: "Uesugi Shrine", prefecture: "야마가타현", category: "별격관폐사", lat: 37.9089, lng: 140.1039, note: "", url: "https://www.google.com/maps/place/Uesugi+Shrine" },
-    { name: "Ryozen Shrine", prefecture: "후쿠시마현", category: "별격관폐사", lat: 37.7667, lng: 140.6833, note: "", url: "https://www.google.com/maps/place/Ryozen+Shrine" },
-    { name: "토키와 신사", prefecture: "이바라키현", category: "별격관폐사", lat: 36.3744, lng: 140.4539, note: "", url: "https://www.google.com/maps/place/Tokiwa+Shrine" },
-    { name: "가라사와야마 신사", prefecture: "토치기현", category: "별격관폐사", lat: 36.3533, lng: 139.5986, note: "", url: "https://www.google.com/maps/place/Karasawayama+Shrine" },
-    { name: "닛코 동조궁", prefecture: "토치기현", category: "별격관폐사", lat: 36.7581, lng: 139.5989, note: "", url: "https://www.google.com/maps/place/Nikko+Toshogu" },
-    { name: "Komikado Shrine", prefecture: "치바현", category: "별격관폐사", lat: 35.8858, lng: 140.3806, note: "", url: "https://www.google.com/maps/place/Komikado+Shrine" },
-    { name: "야스쿠니 신사", prefecture: "도쿄도", category: "별격관폐사", lat: 35.6942, lng: 139.7428, note: "", url: "https://www.google.com/maps/place/Yasukuni+Shrine" },
-    { name: "쿠노잔 토쇼구", prefecture: "시즈오카현", category: "별격관폐사", lat: 34.9650, lng: 138.4667, note: "", url: "https://www.google.com/maps/place/Kunozan+Toshogu" },
-    { name: "오야마 신사", prefecture: "이시카와현", category: "별격관폐사", lat: 36.5658, lng: 136.6558, note: "", url: "https://www.google.com/maps/place/Oyama+Shrine" },
-    { name: "후쿠이 신사", prefecture: "후쿠이현", category: "별격관폐사", lat: 36.0647, lng: 136.2206, note: "", url: "https://www.google.com/maps/place/Fukui+Shrine" },
-    { name: "후지시마 신사", prefecture: "후쿠이현", category: "별격관폐사", lat: 36.0506, lng: 136.2086, note: "", url: "https://www.google.com/maps/place/Fujishima+Shrine" },
-    { name: "유키 신사", prefecture: "미에현", category: "별격관폐사", lat: 34.6908, lng: 136.5178, note: "", url: "https://www.google.com/maps/place/Yuki+Shrine" },
-    { name: "Kitabatake Shrine", prefecture: "미에현", category: "별격관폐사", lat: 34.5094, lng: 136.2575, note: "", url: "https://www.google.com/maps/place/Kitabatake+Shrine" },
-    { name: "겐쿤 신사", prefecture: "교토부", category: "별격관폐사", lat: 35.0381, lng: 135.7447, note: "", url: "https://www.google.com/maps/place/Kenkun+Shrine" },
-    { name: "고오 신사", prefecture: "교토부", category: "별격관폐사", lat: 35.0222, lng: 135.7589, note: "", url: "https://www.google.com/maps/place/Goo+Shrine" },
-    { name: "도요쿠니 신사", prefecture: "교토부", category: "별격관폐사", lat: 34.9914, lng: 135.7725, note: "", url: "https://www.google.com/maps/place/Toyokuni+Shrine" },
-    { name: "나시노키 신사", prefecture: "교토부", category: "별격관폐사", lat: 35.0247, lng: 135.7686, note: "", url: "https://www.google.com/maps/place/Nashinoki+Shrine" },
-    { name: "시조나와테 신사", prefecture: "오사카부", category: "별격관폐사", lat: 34.7317, lng: 135.6483, note: "", url: "https://www.google.com/maps/place/Shijonawate+Shrine" },
-    { name: "Abeno Shrine", prefecture: "오사카부", category: "별격관폐사", lat: 34.6294, lng: 135.5014, note: "", url: "https://www.google.com/maps/place/Abeno+Shrine" },
-    { name: "미나토가와 신사", prefecture: "효고현", category: "별격관폐사", lat: 34.6828, lng: 135.1783, note: "", url: "https://www.google.com/maps/place/Minatogawa+Shrine" },
-    { name: "Tanzan Jinja", prefecture: "나라현", category: "별격관폐사", lat: 34.4658, lng: 135.8625, note: "", url: "https://www.google.com/maps/place/Tanzan+Shrine" },
-    { name: "Nawa Shrine", prefecture: "돗토리현", category: "별격관폐사", lat: 35.5019, lng: 133.4889, note: "", url: "https://www.google.com/maps/place/Nawa+Shrine" },
-    { name: "Toyosaka Shrine", prefecture: "야마구치현", category: "별격관폐사", lat: 34.1894, lng: 131.4839, note: "", url: "https://www.google.com/maps/place/Toyosaka+Shrine" },
-    { name: "Noda Shrine", prefecture: "야마구치현", category: "별격관폐사", lat: 34.1897, lng: 131.4842, note: "", url: "https://www.google.com/maps/place/Noda+Shrine" },
-    { name: "Furukuma Shrine", prefecture: "야마구치현", category: "별격관폐사", lat: 34.1869, lng: 131.4811, note: "", url: "https://www.google.com/maps/place/Furukuma+Shrine" },
-    { name: "야마우치 신사", prefecture: "고치현", category: "별격관폐사", lat: 33.5558, lng: 133.5317, note: "", url: "https://www.google.com/maps/place/Yamauchi+Shrine" },
-    { name: "사가신사", prefecture: "사가현", category: "별격관폐사", lat: 33.2494, lng: 130.3017, note: "", url: "https://www.google.com/maps/place/Saga+Shrine" },
-    { name: "기쿠치 신사", prefecture: "구마모토현", category: "별격관폐사", lat: 32.9814, lng: 130.8122, note: "", url: "https://www.google.com/maps/place/Kikuchi+Shrine" },
-    { name: "테루쿠니 신사", prefecture: "카고시마현", category: "별격관폐사", lat: 31.5936, lng: 130.5528, note: "", url: "https://www.google.com/maps/place/Terukuni+Shrine" },
-
-    // === 관폐소사 & 국폐소사 ===
-    { name: "이와키 산 신사", prefecture: "아오모리현", category: "국폐소사", lat: 40.6125, lng: 140.3556, note: "", url: "https://www.google.com/maps/place/Iwakisan+Shrine" },
-    { name: "Komagata Shrine", prefecture: "이와테현", category: "국폐소사", lat: 39.1439, lng: 141.1408, note: "", url: "https://www.google.com/maps/place/Komagata+Shrine" },
-    { name: "지치부신사", prefecture: "사이타마현", category: "국폐소사", lat: 35.9972, lng: 139.0828, note: "", url: "https://www.google.com/maps/place/Chichibu+Shrine" },
-    { name: "Okunitama Jinja", prefecture: "도쿄도", category: "관폐소사", lat: 35.6678, lng: 139.4786, note: "", url: "https://www.google.com/maps/place/Okunitama+Shrine" },
-    { name: "하코네 신사", prefecture: "카나가와현", category: "국폐소사", lat: 35.2047, lng: 139.0256, note: "", url: "https://www.google.com/maps/place/Hakone+Shrine" },
-    { name: "와타쓰 신사", prefecture: "니가타현", category: "국폐소사", lat: 38.0319, lng: 138.3847, note: "", url: "https://www.google.com/maps/place/Watatsu+Shrine" },
-    { name: "Sugou Ishibe Shrine", prefecture: "이시카와현", category: "국폐소사", lat: 36.3150, lng: 136.3533, note: "", url: "https://www.google.com/maps/place/Sugou+Ishibe+Shrine" },
-    { name: "Hotaka Shrine", prefecture: "나가노현", category: "국폐소사", lat: 36.3381, lng: 137.9122, note: "", url: "https://www.google.com/maps/place/Hotaka+Shrine" },
-    { name: "이나바 신사", prefecture: "기후현", category: "국폐소사", lat: 35.4244, lng: 136.7725, note: "", url: "https://www.google.com/maps/place/Inaba+Shrine" },
-    { name: "Toga Shrine", prefecture: "아이치현", category: "국폐소사", lat: 34.8219, lng: 137.3814, note: "", url: "https://www.google.com/maps/place/Toga+Shrine" },
-    { name: "오가미야마 신사", prefecture: "돗토리현", category: "국폐소사", lat: 35.3781, lng: 133.5358, note: "", url: "https://www.google.com/maps/place/Ogamiyama+Shrine" },
-    { name: "Isaniwa Shrine", prefecture: "에히메현", category: "국폐소사", lat: 33.8519, lng: 132.7872, note: "", url: "https://www.google.com/maps/place/Isaniwa+Shrine" },
-    { name: "스미요시 신사", prefecture: "후쿠오카현", category: "관폐소사", lat: 33.5858, lng: 130.4136, note: "", url: "https://www.google.com/maps/place/Sumiyoshi+Shrine+Fukuoka" },
-    { name: "시카우미 신사", prefecture: "후쿠오카현", category: "관폐소사", lat: 33.6706, lng: 130.3017, note: "", url: "https://www.google.com/maps/place/Shikaumi+Shrine" },
-    { name: "카마도 신사", prefecture: "후쿠오카현", category: "관폐소사", lat: 33.5358, lng: 130.5583, note: "", url: "https://www.google.com/maps/place/Kamado+Shrine" },
-    { name: "나미노우에 궁", prefecture: "오키나와현", category: "관폐소사", lat: 26.2206, lng: 127.6711, note: "", url: "https://www.google.com/maps/place/Naminoue+Shrine" },
-
-    // === 서국 삼십삼소 관음 순례 (33개소) ===
-    { name: "청안도사 (나치산)", prefecture: "와카야마현", category: "서국삼십삼소", lat: 33.6686, lng: 135.8900, note: "제1번", url: "https://www.google.com/maps/place/Seiganto-ji" },
-    { name: "기미이데라", prefecture: "와카야마현", category: "서국삼십삼소", lat: 34.1856, lng: 135.1906, note: "제2번", url: "https://www.google.com/maps/place/Kimiidera" },
-    { name: "고카와데라", prefecture: "와카야마현", category: "서국삼십삼소", lat: 34.2808, lng: 135.3533, note: "제3번", url: "https://www.google.com/maps/place/Kokawadera" },
-    { name: "시복사", prefecture: "오사카부", category: "서국삼십삼소", lat: 34.4842, lng: 135.3908, note: "제4번", url: "https://www.google.com/maps/place/Sefukuji" },
-    { name: "후지이데라", prefecture: "오사카부", category: "서국삼십삼소", lat: 34.5714, lng: 135.5972, note: "제5번", url: "https://www.google.com/maps/place/Fujiidera" },
-    { name: "쓰보사카데라", prefecture: "나라현", category: "서국삼십삼소", lat: 34.4561, lng: 135.8089, note: "제6번", url: "https://www.google.com/maps/place/Tsubosakadera" },
-    { name: "오카데라", prefecture: "나라현", category: "서국삼십삼소", lat: 34.4717, lng: 135.8239, note: "제7번", url: "https://www.google.com/maps/place/Okadera" },
-    { name: "하세데라", prefecture: "나라현", category: "서국삼십삼소", lat: 34.5358, lng: 135.9069, note: "제8번", url: "https://www.google.com/maps/place/Hasedera" },
-    { name: "남원당 (흥복사)", prefecture: "나라현", category: "서국삼십삼소", lat: 34.6828, lng: 135.8300, note: "제9번", url: "https://www.google.com/maps/place/Nan'endo" },
-    { name: "미무로토지", prefecture: "교토부", category: "서국삼십삼소", lat: 34.8994, lng: 135.8197, note: "제10번", url: "https://www.google.com/maps/place/Mimurotoji" },
-    { name: "다이고지", prefecture: "교토부", category: "서국삼십삼소", lat: 34.9514, lng: 135.8208, note: "제11번", url: "https://www.google.com/maps/place/Daigoji" },
-    { name: "정법사 (이와마데라)", prefecture: "시가현", category: "서국삼십삼소", lat: 34.9372, lng: 135.8856, note: "제12번", url: "https://www.google.com/maps/place/Iwamadera" },
-    { name: "이시야마데라", prefecture: "시가현", category: "서국삼십삼소", lat: 34.9606, lng: 135.9064, note: "제13번", url: "https://www.google.com/maps/place/Ishiyamadera" },
-    { name: "온조지 (미이데라)", prefecture: "시가현", category: "서국삼십삼소", lat: 35.0128, lng: 135.8528, note: "제14번", url: "https://www.google.com/maps/place/Miidera" },
-    { name: "이마쿠마노 관음사", prefecture: "교토부", category: "서국삼십삼소", lat: 34.9819, lng: 135.7783, note: "제15번", url: "https://www.google.com/maps/place/Imakumano+Kannonji" },
-    { name: "기요미즈데라", prefecture: "교토부", category: "서국삼십삼소", lat: 34.9949, lng: 135.7850, note: "제16번", url: "https://www.google.com/maps/place/Kiyomizudera" },
-    { name: "로쿠하라미츠지", prefecture: "교토부", category: "서국삼십삼소", lat: 34.9972, lng: 135.7731, note: "제17번", url: "https://www.google.com/maps/place/Rokuharamitsuji" },
-    { name: "롯카쿠도 (정법사)", prefecture: "교토부", category: "서국삼십삼소", lat: 35.0078, lng: 135.7600, note: "제18번", url: "https://www.google.com/maps/place/Rokkakudo" },
-    { name: "행원사 (혁당)", prefecture: "교토부", category: "서국삼십삼소", lat: 35.0136, lng: 135.7678, note: "제19번", url: "https://www.google.com/maps/place/Gyoganji" },
-    { name: "니시야마 요시미네데라", prefecture: "교토부", category: "서국삼십삼소", lat: 34.9389, lng: 135.6417, note: "제20번", url: "https://www.google.com/maps/place/Yoshiminedera" },
-    { name: "혈태사", prefecture: "교토부", category: "서국삼십삼소", lat: 35.0069, lng: 135.5342, note: "제21번", url: "https://www.google.com/maps/place/Anaoji" },
-    { name: "소지지", prefecture: "오사카부", category: "서국삼십삼소", lat: 34.8258, lng: 135.5786, note: "제22번", url: "https://www.google.com/maps/place/Sojiji" },
-    { name: "카츠오지", prefecture: "오사카부", category: "서국삼십삼소", lat: 34.8594, lng: 135.4911, note: "제23번", url: "https://www.google.com/maps/place/Katsuoji" },
-    { name: "나카야마데라", prefecture: "효고현", category: "서국삼십삼소", lat: 34.8214, lng: 135.3675, note: "제24번", url: "https://www.google.com/maps/place/Nakayamadera" },
-    { name: "청수사 (반슈)", prefecture: "효고현", category: "서국삼십삼소", lat: 34.9664, lng: 135.0806, note: "제25번", url: "https://www.google.com/maps/place/Banshu+Kiyomizudera" },
-    { name: "일승사", prefecture: "효고현", category: "서국삼십삼소", lat: 34.8586, lng: 134.7869, note: "제26번", url: "https://www.google.com/maps/place/Ichijoji" },
-    { name: "엔교지 (서사산)", prefecture: "효고현", category: "서국삼십삼소", lat: 34.8778, lng: 134.6567, note: "제27번", url: "https://www.google.com/maps/place/Engyoji" },
-    { name: "성상사", prefecture: "교토부", category: "서국삼십삼소", lat: 35.5806, lng: 135.1906, note: "제28번", url: "https://www.google.com/maps/place/Nariaiji" },
-    { name: "마츠노오데라", prefecture: "교토부", category: "서국삼십삼소", lat: 35.4986, lng: 135.4658, note: "제29번", url: "https://www.google.com/maps/place/Matsunoodera" },
-    { name: "보엄사 (죽생도)", prefecture: "시가현", category: "서국삼십삼소", lat: 35.4211, lng: 136.1436, note: "제30번", url: "https://www.google.com/maps/place/Hogonji" },
-    { name: "초메이지", prefecture: "시가현", category: "서국삼십삼소", lat: 35.1614, lng: 136.0628, note: "제31번", url: "https://www.google.com/maps/place/Chomeiji" },
-    { name: "관음정사", prefecture: "시가현", category: "서국삼십삼소", lat: 35.1508, lng: 136.1772, note: "제32번", url: "https://www.google.com/maps/place/Kannonshoji" },
-    { name: "화엄사 (谷汲)", prefecture: "기후현", category: "서국삼십삼소", lat: 35.5381, lng: 136.6083, note: "제33번", url: "https://www.google.com/maps/place/Kegonji" },
-
-    // === 판동 삼십삼개소 관음 순례 (33개소) ===
-    { name: "스기모토테라", prefecture: "카나가와현", category: "판동삼십삼개소", lat: 35.3236, lng: 139.5694, note: "제1번", url: "https://www.google.com/maps/place/Sugimotodera" },
-    { name: "간덴지", prefecture: "카나가와현", category: "판동삼십삼개소", lat: 35.3117, lng: 139.5606, note: "제2번", url: "https://www.google.com/maps/place/Kandenji" },
-    { name: "안양원", prefecture: "카나가와현", category: "판동삼십삼개소", lat: 35.3139, lng: 139.5539, note: "제3번", url: "https://www.google.com/maps/place/Anyoin" },
-    { name: "하세데라 (카마쿠라)", prefecture: "카나가와현", category: "판동삼십삼개소", lat: 35.3125, lng: 139.5358, note: "제4번", url: "https://www.google.com/maps/place/Hasedera+Kamakura" },
-    { name: "승복사", prefecture: "카나가와현", category: "판동삼십삼개소", lat: 35.3094, lng: 139.5336, note: "제5번", url: "https://www.google.com/maps/place/Shofukuji" },
-    { name: "장곡사 (飯山)", prefecture: "카나가와현", category: "판동삼십삼개소", lat: 35.4489, lng: 139.2942, note: "제6번", url: "https://www.google.com/maps/place/Chokokuji+Iiyama" },
-    { name: "광명사", prefecture: "카나가와현", category: "판동삼십삼개소", lat: 35.3619, lng: 139.2806, note: "제7번", url: "https://www.google.com/maps/place/Komyoji" },
-    { name: "성곡사", prefecture: "카나가와현", category: "판동삼십삼개소", lat: 35.4219, lng: 139.3172, note: "제8번", url: "https://www.google.com/maps/place/Seikokuji" },
-    { name: "자광사", prefecture: "사이타마현", category: "판동삼십삼개소", lat: 36.0019, lng: 139.2131, note: "제9번", url: "https://www.google.com/maps/place/Jikoji" },
-    { name: "정법사 (암전관음)", prefecture: "사이타마현", category: "판동삼십삼개소", lat: 35.9981, lng: 139.3519, note: "제10번", url: "https://www.google.com/maps/place/Shoboji" },
-    { name: "안락사 (吉見)", prefecture: "사이타마현", category: "판동삼십삼개소", lat: 36.0028, lng: 139.3872, note: "제11번", url: "https://www.google.com/maps/place/Anrakuji" },
-    { name: "자은사", prefecture: "사이타마현", category: "판동삼십삼개소", lat: 35.9619, lng: 139.7117, note: "제12번", url: "https://www.google.com/maps/place/Jionji" },
-    { name: "센소지", prefecture: "도쿄도", category: "판동삼십삼개소", lat: 35.7148, lng: 139.7967, note: "제13번", url: "https://www.google.com/maps/place/Sensoji" },
-    { name: "구법사 (구마마)", prefecture: "치바현", category: "판동삼십삼개소", lat: 35.7381, lng: 139.9083, note: "제14번", url: "https://www.google.com/maps/place/Guhoji" },
-    { name: "백화사", prefecture: "군마현", category: "판동삼십삼개소", lat: 36.3117, lng: 139.0289, note: "제15번", url: "https://www.google.com/maps/place/Chokokuji+Gunma" },
-    { name: "수택사", prefecture: "군마현", category: "판동삼십삼개소", lat: 36.4889, lng: 138.9228, note: "제16번", url: "https://www.google.com/maps/place/Mizusawadera" },
-    { name: "만복사 (出流)", prefecture: "토치기현", category: "판동삼십삼개소", lat: 36.4386, lng: 139.5886, note: "제17번", url: "https://www.google.com/maps/place/Manganji+Tochigi" },
-    { name: "중선사 (중禪寺)", prefecture: "토치기현", category: "판동삼십삼개소", lat: 36.7289, lng: 139.4883, note: "제18번", url: "https://www.google.com/maps/place/Chuzenji" },
-    { name: "대谷寺", prefecture: "토치기현", category: "판동삼십삼개소", lat: 36.5986, lng: 139.8219, note: "제19번", url: "https://www.google.com/maps/place/Oyaji" },
-    { name: "서명사 (益子)", prefecture: "토치기현", category: "판동삼십삼개소", lat: 36.5606, lng: 140.1136, note: "제20번", url: "https://www.google.com/maps/place/Saimyoji" },
-    { name: "일륜사 (八溝)", prefecture: "이바라키현", category: "판동삼십삼개소", lat: 36.8375, lng: 140.2644, note: "제21번", url: "https://www.google.com/maps/place/Nichirinji" },
-    { name: "좌죽사", prefecture: "이바라키현", category: "판동삼십삼개소", lat: 36.5242, lng: 140.4908, note: "제22번", url: "https://www.google.com/maps/place/Satakeji" },
-    { name: "정복사 (佐竹)", prefecture: "이바라키현", category: "판동삼십삼개소", lat: 36.3150, lng: 140.4578, note: "제23번", url: "https://www.google.com/maps/place/Shoboji+Ibaraki" },
-    { name: "우인관음 (우인사)", prefecture: "이바라키현", category: "판동삼십삼개소", lat: 36.2828, lng: 140.1086, note: "제24번", url: "https://www.google.com/maps/place/Amabiki+Kannon" },
-    { name: "대어당 (筑波)", prefecture: "이바라키현", category: "판동삼십삼개소", lat: 36.2144, lng: 140.1011, note: "제25번", url: "https://www.google.com/maps/place/Ogodang" },
-    { name: "청농사", prefecture: "카나가와현", category: "판동삼십삼개소", lat: 35.4578, lng: 139.2781, note: "제26번", url: "https://www.google.com/maps/place/Seinongji" },
-    { name: "원복사 (飯沼)", prefecture: "치바현", category: "판동삼십삼개소", lat: 35.7336, lng: 140.8317, note: "제27번", url: "https://www.google.com/maps/place/Enpukuji" },
-    { name: "용정원", prefecture: "치바현", category: "판동삼십삼개소", lat: 35.8306, lng: 140.2394, note: "제28번", url: "https://www.google.com/maps/place/Ryujoin" },
-    { name: "천엽사", prefecture: "치바현", category: "판동삼십삼개소", lat: 35.5908, lng: 140.1339, note: "제29번", url: "https://www.google.com/maps/place/Chibadera" },
-    { name: "고장사", prefecture: "치바현", category: "판동삼십삼개소", lat: 35.2536, lng: 140.0631, note: "제30번", url: "https://www.google.com/maps/place/Kozoji" },
-    { name: "Kasamaori-寺", prefecture: "치바현", category: "판동삼십삼개소", lat: 35.3994, lng: 140.2003, note: "제31번", url: "https://www.google.com/maps/place/Kasamoriji" },
-    { name: "청수사 (이sumi)", prefecture: "치바현", category: "판동삼십삼개소", lat: 35.3086, lng: 140.3236, note: "제32번", url: "https://www.google.com/maps/place/Kiyomizudera+Chiba" },
-    { name: "나고사 (館山)", prefecture: "치바현", category: "판동삼십삼개소", lat: 34.9819, lng: 139.8458, note: "제33번", url: "https://www.google.com/maps/place/Nagoji" },
-
-    // === 지치부 삼십사개소 관음 순례 (34개소) ===
-    { name: "사만부사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0022, lng: 139.1008, note: "제1번", url: "https://www.google.com/maps/place/Shimanbuji" },
-    { name: "진복사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0125, lng: 139.1219, note: "제2번", url: "https://www.google.com/maps/place/Shinpukuji" },
-    { name: "상천사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0275, lng: 139.1017, note: "제3번", url: "https://www.google.com/maps/place/Josenji" },
-    { name: "금창사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0194, lng: 139.0967, note: "제4번", url: "https://www.google.com/maps/place/Kinshoji" },
-    { name: "어가당 (장흥사)", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0097, lng: 139.1042, note: "제5번", url: "https://www.google.com/maps/place/Ogadang" },
-    { name: "보쿠운 절", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0142, lng: 139.0864, note: "제6번", url: "https://www.google.com/maps/place/Bokunji" },
-    { name: "법장사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0122, lng: 139.0831, note: "제7번", url: "https://www.google.com/maps/place/Hojoji" },
-    { name: "서선사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0083, lng: 139.0847, note: "제8번", url: "https://www.google.com/maps/place/Saizenji" },
-    { name: "명지사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9792, lng: 139.1022, note: "제9번", url: "https://www.google.com/maps/place/Akechiji" },
-    { name: "대자사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9936, lng: 139.1072, note: "제10번", url: "https://www.google.com/maps/place/Daijiji" },
-    { name: "상락사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9869, lng: 139.0967, note: "제11번", url: "https://www.google.com/maps/place/Jorakuji" },
-    { name: "야판사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9864, lng: 139.0917, note: "제12번", url: "https://www.google.com/maps/place/Yabanji" },
-    { name: "자안사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9856, lng: 139.0933, note: "제13번", url: "https://www.google.com/maps/place/Jianji" },
-    { name: "금궁방", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9964, lng: 139.0869, note: "제14번", url: "https://www.google.com/maps/place/Kingubou" },
-    { name: "소림사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9953, lng: 139.0856, note: "제15번", url: "https://www.google.com/maps/place/Sorinji" },
-    { name: "서광사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9961, lng: 139.0806, note: "제16번", url: "https://www.google.com/maps/place/Seikouji" },
-    { name: "정림사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9986, lng: 139.0886, note: "제17번", url: "https://www.google.com/maps/place/Jorinji" },
-    { name: "신문사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9978, lng: 139.0942, note: "제18번", url: "https://www.google.com/maps/place/Shinmunji" },
-    { name: "용석사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9933, lng: 139.0911, note: "제19번", url: "https://www.google.com/maps/place/Ryusekiji" },
-    { name: "암지상당", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9922, lng: 139.0875, note: "제20번", url: "https://www.google.com/maps/place/Iwazisangdou" },
-    { name: "관음사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9983, lng: 139.0847, note: "제21번", url: "https://www.google.com/maps/place/Kannonji" },
-    { name: "영복사 동자당", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9975, lng: 139.0811, note: "제22번", url: "https://www.google.com/maps/place/Eifukuji" },
-    { name: "음악사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0039, lng: 139.0617, note: "제23번", url: "https://www.google.com/maps/place/Ongakuji" },
-    { name: "법천사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0028, lng: 139.0731, note: "제24번", url: "https://www.google.com/maps/place/Hossenji" },
-    { name: "구창사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9981, lng: 139.0689, note: "제25번", url: "https://www.google.com/maps/place/Kusoji" },
-    { name: "원융사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9869, lng: 139.0808, note: "제26번", url: "https://www.google.com/maps/place/Enyuji" },
-    { name: "대연사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9911, lng: 139.0736, note: "제27번", url: "https://www.google.com/maps/place/Daienji" },
-    { name: "교립당", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9861, lng: 139.0706, note: "제28번", url: "https://www.google.com/maps/place/Hashidate" },
-    { name: "장천원", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9806, lng: 139.0653, note: "제29번", url: "https://www.google.com/maps/place/Chosenin" },
-    { name: "법운사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 35.9619, lng: 138.9961, note: "제30번", url: "https://www.google.com/maps/place/Hounji" },
-    { name: "관음원", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0469, lng: 138.9397, note: "제31번", url: "https://www.google.com/maps/place/Kannonin" },
-    { name: "법성사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0289, lng: 138.9897, note: "제32번", url: "https://www.google.com/maps/place/Hosshoji" },
-    { name: "국수사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0825, lng: 139.0664, note: "제33번", url: "https://www.google.com/maps/place/Kokusuji" },
-    { name: "수잠사", prefecture: "사이타마현", category: "진부삼십사개소", lat: 36.0683, lng: 139.0436, note: "제34번", url: "https://www.google.com/maps/place/Suizamuji" }
-  ];
-
-  const map = L.map('map', { zoomControl: false }).setView([36.0, 138.0], 6);
-  L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 18,
-    attribution: '© OpenStreetMap'
-  }).addTo(map);
-
-  let activeMarkers = [];
-  let selectedCategories = new Set(['ALL']);
-  let selectedPrefectures = new Set(['ALL']);
 
   const categoryOrder = [
     'ALL', '관폐대사', '국폐대사', '관폐중사', '국폐중사', '관폐소사', '국폐소사', 
@@ -463,152 +197,574 @@
     '후쿠오카현', '사가현', '나가사키현', '구마모토현', '오이타현', '미야자키현', '카고시마현', '오키나와현'
   ];
 
-  function createCustomPin(color) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 36" width="28" height="42">
-      <path fill="${color}" stroke="#ffffff" stroke-width="1.5" d="M12 0C5.37 0 0 5.37 0 12c0 9 12 24 12 24s12-15 12-24c0-6.63-5.37-12-12-12z"/>
-      <circle cx="12" cy="12" r="4.5" fill="#ffffff"/>
-    </svg>`;
-    return L.divIcon({
-      className: 'custom-pin-icon',
-      html: svg,
-      iconSize: [28, 42],
-      iconAnchor: [14, 42],
-      popupAnchor: [0, -38]
-    });
+  const places = [
+    {"name":"이세신궁 내궁 (황대신궁)","prefecture":"미에현","category":"이세신궁 별궁","lat":34.455,"lng":136.7258,"note":"이세신궁 고슈인 수여 7소","ja":"伊勢神宮 内宮","area":"三重県伊勢市宇治館町"},
+    {"name":"이세신궁 외궁 (풍수수대신궁)","prefecture":"미에현","category":"이세신궁 별궁","lat":34.4875,"lng":136.7036,"note":"이세신궁 고슈인 수여 7소","ja":"伊勢神宮 外宮","area":"三重県伊勢市豊川町"},
+    {"name":"쓰키요미 궁 (내궁 별궁 - 月讀宮)","prefecture":"미에현","category":"이세신궁 별궁","lat":34.4808,"lng":136.7233,"note":"이세신궁 고슈인 수여 7소","ja":"月讀宮","area":"三重県伊勢市中村町"},
+    {"name":"야마토히메 궁 (내궁 별궁 - 倭姫宮)","prefecture":"미에현","category":"이세신궁 별궁","lat":34.4875,"lng":136.7238,"note":"이세신궁 고슈인 수여 7소","ja":"倭姫宮","area":"三重県伊勢市楠部町"},
+    {"name":"이자와 궁 (내궁 별궁 - 伊雑宮)","prefecture":"미에현","category":"이세신궁 별궁","lat":34.3775,"lng":136.8083,"note":"이세신궁 고슈인 수여 7소","ja":"伊雑宮","area":"三重県志摩市磯部町上之郷"},
+    {"name":"다키하라 궁 (내궁 별궁 - 瀧原宮)","prefecture":"미에현","category":"이세신궁 별궁","lat":34.3639,"lng":136.4258,"note":"이세신궁 고슈인 수여 7소","ja":"瀧原宮","area":"三重県度会郡大紀町滝原"},
+    {"name":"쓰키요미 궁 (외궁 별궁 - 月夜見宮)","prefecture":"미에현","category":"이세신궁 별궁","lat":34.4894,"lng":136.7033,"note":"이세신궁 고슈인 수여 7소","ja":"月夜見宮","area":"三重県伊勢市宮後"},
+    {"name":"홋카이도 신궁","prefecture":"홋카이도","category":"관폐대사","lat":43.0542,"lng":141.3078,"note":"","ja":"北海道神宮","area":"北海道札幌市中央区"},
+    {"name":"Gassan Shrine","prefecture":"야마가타현","category":"관폐대사","lat":38.5486,"lng":140.0275,"note":"","ja":"月山神社 本宮","area":"山形県 月山山頂"},
+    {"name":"가시마 신궁","prefecture":"이바라키현","category":"관폐대사","lat":35.9686,"lng":140.6317,"note":"","ja":"鹿島神宮","area":"茨城県鹿嶋市"},
+    {"name":"가토리 신궁","prefecture":"치바현","category":"관폐대사","lat":35.8844,"lng":140.5283,"note":"","ja":"香取神宮","area":"千葉県香取市"},
+    {"name":"아와 신사","prefecture":"치바현","category":"관폐대사","lat":34.9214,"lng":139.8406,"note":"","ja":"安房神社","area":"千葉県館山市"},
+    {"name":"히카와 신사","prefecture":"사이타마현","category":"관폐대사","lat":35.9164,"lng":139.6297,"note":"","ja":"武蔵一宮 氷川神社","area":"埼玉県さいたま市大宮区高鼻町"},
+    {"name":"히에 신사","prefecture":"도쿄도","category":"관폐대사","lat":35.6747,"lng":139.7397,"note":"","ja":"日枝神社","area":"東京都千代田区永田町2-10-5","placeId":"ChIJF0MR5MSmH2ARj3x0ov0aQ-8"},
+    {"name":"메이지 신궁","prefecture":"도쿄도","category":"관폐대사","lat":35.6764,"lng":139.6993,"note":"","ja":"明治神宮","area":"東京都渋谷区"},
+    {"name":"미시마타이샤","prefecture":"시즈오카현","category":"관폐대사","lat":35.1222,"lng":138.9186,"note":"","ja":"三嶋大社","area":"静岡県三島市"},
+    {"name":"후지 산 본궁 센겐 대사","prefecture":"시즈오카현","category":"관폐대사","lat":35.2261,"lng":138.6111,"note":"","ja":"富士山本宮浅間大社","area":"静岡県富士宮市"},
+    {"name":"스와 대사 가미샤 혼미야","prefecture":"나가노현","category":"관폐대사","lat":35.9983,"lng":138.1189,"note":"","ja":"諏訪大社 上社本宮","area":"長野県諏訪市中洲"},
+    {"name":"스와 대사 시모샤 하루미야","prefecture":"나가노현","category":"관폐대사","lat":36.0753,"lng":138.0911,"note":"","ja":"諏訪大社 下社春宮","area":"長野県諏訪郡下諏訪町"},
+    {"name":"아쓰타 신궁","prefecture":"아이치현","category":"관폐대사","lat":35.1257,"lng":136.909,"note":"","ja":"熱田神宮","area":"愛知県名古屋市熱田区"},
+    {"name":"게히 신궁","prefecture":"후쿠이현","category":"관폐대사","lat":35.6542,"lng":136.0742,"note":"","ja":"氣比神宮","area":"福井県敦賀市"},
+    {"name":"히요시 타이샤","prefecture":"시가현","category":"관폐대사","lat":35.0717,"lng":135.8681,"note":"","ja":"日吉大社","area":"滋賀県大津市"},
+    {"name":"다케베 대사","prefecture":"시가현","category":"관폐대사","lat":34.9786,"lng":135.9231,"note":"","ja":"建部大社","area":"滋賀県大津市"},
+    {"name":"다가 신사","prefecture":"시가현","category":"관폐대사","lat":35.2253,"lng":136.2911,"note":"","ja":"多賀大社","area":"滋賀県犬上郡多賀町"},
+    {"name":"오미 신궁","prefecture":"시가현","category":"관폐대사","lat":35.0322,"lng":135.8528,"note":"","ja":"近江神宮","area":"滋賀県大津市"},
+    {"name":"히노쿠마 신사","prefecture":"와카야마현","category":"관폐대사","lat":34.2269,"lng":135.195,"note":"","ja":"日前神宮","area":"和歌山県和歌山市秋月"},
+    {"name":"쿠니카카스 신사","prefecture":"와카야마현","category":"관폐대사","lat":34.2271,"lng":135.1953,"note":"","ja":"國懸神宮","area":"和歌山県和歌山市秋月"},
+    {"name":"가마야마 신사","prefecture":"와카야마현","category":"관폐대사","lat":34.2003,"lng":135.2014,"note":"","ja":"竈山神社","area":"和歌山県和歌山市"},
+    {"name":"쿠마노 혼구 타이샤","prefecture":"와카야마현","category":"관폐대사","lat":33.8406,"lng":135.7733,"note":"","ja":"熊野本宮大社","area":"和歌山県田辺市"},
+    {"name":"구마노 하야타마 타이샤","prefecture":"와카야마현","category":"관폐대사","lat":33.725,"lng":135.9922,"note":"","ja":"熊野速玉大社","area":"和歌山県新宮市"},
+    {"name":"Niutsuhime Shrine","prefecture":"와카야마현","category":"관폐대사","lat":34.2642,"lng":135.5211,"note":"","ja":"丹生都比賣神社","area":"和歌山県伊都郡かつらぎ町"},
+    {"name":"가미가모 신사","prefecture":"교토부","category":"관폐대사","lat":35.0601,"lng":135.7525,"note":"","ja":"上賀茂神社","area":"京都府京都市北区"},
+    {"name":"가모미오야 신사 (시모가모)","prefecture":"교토부","category":"관폐대사","lat":35.0389,"lng":135.7731,"note":"","ja":"下鴨神社","area":"京都府京都市左京区"},
+    {"name":"이와시미즈 하치만궁","prefecture":"교토부","category":"관폐대사","lat":34.8794,"lng":135.7003,"note":"","ja":"石清水八幡宮","area":"京都府八幡市"},
+    {"name":"마쓰오 대사","prefecture":"교토부","category":"관폐대사","lat":35.0003,"lng":135.6853,"note":"","ja":"松尾大社","area":"京都府京都市西京区"},
+    {"name":"히라노 신사","prefecture":"교토부","category":"관폐대사","lat":35.0319,"lng":135.7317,"note":"","ja":"平野神社","area":"京都府京都市北区"},
+    {"name":"후시미 이나리 신사","prefecture":"교토부","category":"관폐대사","lat":34.9671,"lng":135.7727,"note":"","ja":"伏見稲荷大社","area":"京都府京都市伏見区"},
+    {"name":"헤이안 신궁","prefecture":"교토부","category":"관폐대사","lat":35.0161,"lng":135.7822,"note":"","ja":"平安神宮","area":"京都府京都市左京区"},
+    {"name":"야사카 신사","prefecture":"교토부","category":"관폐대사","lat":35.0036,"lng":135.7786,"note":"","ja":"八坂神社","area":"京都府京都市東山区"},
+    {"name":"시라미네 신궁","prefecture":"교토부","category":"관폐대사","lat":35.0289,"lng":135.7514,"note":"","ja":"白峯神宮","area":"京都府京都市上京区"},
+    {"name":"오미와 신사","prefecture":"나라현","category":"관폐대사","lat":34.5331,"lng":135.8528,"note":"","ja":"大神神社","area":"奈良県桜井市"},
+    {"name":"오야마토 신사","prefecture":"나라현","category":"관폐대사","lat":34.5714,"lng":135.8286,"note":"","ja":"大和神社","area":"奈良県天理市"},
+    {"name":"이소노카미 신궁","prefecture":"나라현","category":"관폐대사","lat":34.5986,"lng":135.8506,"note":"","ja":"石上神宮","area":"奈良県天理市"},
+    {"name":"카스가타이샤","prefecture":"나라현","category":"관폐대사","lat":34.6814,"lng":135.8483,"note":"","ja":"春日大社","area":"奈良県奈良市"},
+    {"name":"Hirose Taisha","prefecture":"나라현","category":"관폐대사","lat":34.5828,"lng":135.7339,"note":"","ja":"廣瀬大社","area":"奈良県北葛城郡河合町"},
+    {"name":"Tatsuta Taisha","prefecture":"나라현","category":"관폐대사","lat":34.5806,"lng":135.6872,"note":"","ja":"龍田大社","area":"奈良県生駒郡三郷町"},
+    {"name":"니우카와카미 신사 중사","prefecture":"나라현","category":"관폐대사","lat":34.3833,"lng":135.9614,"note":"","ja":"丹生川上神社 中社","area":"奈良県吉野郡東吉野村"},
+    {"name":"니우카와카미 신사 상사","prefecture":"나라현","category":"관폐대사","lat":34.3325,"lng":136.0272,"note":"","ja":"丹生川上神社 上社","area":"奈良県吉野郡川上村"},
+    {"name":"니우카와카미 신사 하사","prefecture":"나라현","category":"관폐대사","lat":34.3092,"lng":135.8347,"note":"","ja":"丹生川上神社 下社","area":"奈良県吉野郡下市町"},
+    {"name":"가시하라 신궁","prefecture":"나라현","category":"관폐대사","lat":34.4878,"lng":135.7856,"note":"","ja":"橿原神宮","area":"奈良県橿原市"},
+    {"name":"요시노 신궁","prefecture":"나라현","category":"관폐대사","lat":34.3794,"lng":135.8458,"note":"","ja":"吉野神宮","area":"奈良県吉野郡吉野町"},
+    {"name":"히라오카 신사","prefecture":"오사카부","category":"관폐대사","lat":34.6672,"lng":135.6517,"note":"","ja":"枚岡神社","area":"大阪府東大阪市"},
+    {"name":"오오토리 타이샤 신사","prefecture":"오사카부","category":"관폐대사","lat":34.5342,"lng":135.4597,"note":"","ja":"大鳥大社","area":"大阪府堺市西区"},
+    {"name":"스미요시 신사","prefecture":"오사카부","category":"관폐대사","lat":34.6131,"lng":135.4925,"note":"","ja":"住吉大社","area":"大阪府大阪市住吉区"},
+    {"name":"이쿠쿠니타마 신사","prefecture":"오사카부","category":"관폐대사","lat":34.6653,"lng":135.5139,"note":"","ja":"生國魂神社","area":"大阪府大阪市天王寺区"},
+    {"name":"미나세진구","prefecture":"오사카부","category":"관폐대사","lat":34.8825,"lng":135.6706,"note":"","ja":"水無瀬神宮","area":"大阪府三島郡島本町"},
+    {"name":"히로타 신사","prefecture":"효고현","category":"관폐대사","lat":34.7539,"lng":135.3469,"note":"","ja":"廣田神社","area":"兵庫県西宮市"},
+    {"name":"이자나기 신궁","prefecture":"효고현","category":"관폐대사","lat":34.4606,"lng":134.8522,"note":"","ja":"伊弉諾神宮","area":"兵庫県淡路市"},
+    {"name":"이즈모타이샤","prefecture":"시마네현","category":"관폐대사","lat":35.4022,"lng":132.6853,"note":"","ja":"出雲大社","area":"島根県出雲市"},
+    {"name":"아카마신궁","prefecture":"야마구치현","category":"관폐대사","lat":33.9592,"lng":130.9458,"note":"","ja":"赤間神宮","area":"山口県下関市"},
+    {"name":"카시이구(향추궁)","prefecture":"후쿠오카현","category":"관폐대사","lat":33.6528,"lng":130.4519,"note":"","ja":"香椎宮","area":"福岡県福岡市東区"},
+    {"name":"무나카타 대사","prefecture":"후쿠오카현","category":"관폐대사","lat":33.8311,"lng":130.5144,"note":"","ja":"宗像大社 辺津宮","area":"福岡県宗像市田島"},
+    {"name":"하코자키 궁","prefecture":"후쿠오카현","category":"관폐대사","lat":33.6144,"lng":130.4228,"note":"","ja":"筥崎宮","area":"福岡県福岡市東区"},
+    {"name":"고라타이샤","prefecture":"후쿠오카현","category":"관폐대사","lat":33.2981,"lng":130.5694,"note":"","ja":"高良大社","area":"福岡県久留米市"},
+    {"name":"아소 신사","prefecture":"구마모토현","category":"관폐대사","lat":32.9481,"lng":131.1161,"note":"","ja":"阿蘇神社","area":"熊本県阿蘇市"},
+    {"name":"우사 신궁","prefecture":"오이타현","category":"관폐대사","lat":33.5264,"lng":131.3742,"note":"","ja":"宇佐神宮","area":"大分県宇佐市"},
+    {"name":"미야자키 신궁","prefecture":"미야자키현","category":"관폐대사","lat":31.9381,"lng":131.4219,"note":"","ja":"宮崎神宮","area":"宮崎県宮崎市"},
+    {"name":"우도신궁","prefecture":"미야자키현","category":"관폐대사","lat":31.6506,"lng":131.4667,"note":"","ja":"鵜戸神宮","area":"宮崎県日南市"},
+    {"name":"키리시마 신궁","prefecture":"카고시마현","category":"관폐대사","lat":31.8581,"lng":130.8692,"note":"","ja":"霧島神宮","area":"鹿児島県霧島市"},
+    {"name":"가고시마 신사","prefecture":"카고시마현","category":"관폐대사","lat":31.7533,"lng":130.5986,"note":"","ja":"鹿児島神宮","area":"鹿児島県霧島市"},
+    {"name":"Chokaisanomonoimi Shrine","prefecture":"야마가타현","category":"국폐대사","lat":39.0203,"lng":139.8786,"note":"","ja":"鳥海山大物忌神社 吹浦口之宮","area":"山形県飽海郡遊佐町吹浦"},
+    {"name":"Tado Taisha","prefecture":"미에현","category":"국폐대사","lat":35.1328,"lng":136.6264,"note":"","ja":"多度大社","area":"三重県桑名市"},
+    {"name":"난구 대사","prefecture":"기후현","category":"국폐대사","lat":35.3619,"lng":136.5239,"note":"","ja":"南宮大社","area":"岐阜県不破郡垂井町"},
+    {"name":"Keta Taisha","prefecture":"이시카와현","category":"국폐대사","lat":36.8908,"lng":136.7725,"note":"","ja":"気多大社","area":"石川県羽咋市"},
+    {"name":"Kumano Taisha","prefecture":"시마네현","category":"국폐대사","lat":35.3853,"lng":133.0903,"note":"","ja":"熊野大社","area":"島根県松江市"},
+    {"name":"Sada Shrine","prefecture":"시마네현","category":"국폐대사","lat":35.5036,"lng":132.9667,"note":"","ja":"佐太神社","area":"島根県松江市"},
+    {"name":"오야마즈미 신사","prefecture":"에히메현","category":"국폐대사","lat":34.2483,"lng":133.0064,"note":"","ja":"大山祇神社","area":"愛媛県今治市"},
+    {"name":"Chiriku Hachimangu","prefecture":"사가현","category":"국폐대사","lat":33.3411,"lng":130.4358,"note":"","ja":"千栗八幡宮","area":"佐賀県三養基郡みやき町"},
+    {"name":"후지사키 하치만궁","prefecture":"구마모토현","category":"국폐대사","lat":32.8092,"lng":130.7183,"note":"","ja":"藤崎八旛宮","area":"熊本県熊本市中央区"},
+    {"name":"Yusuhara Hachimangu","prefecture":"오이타현","category":"국폐대사","lat":33.2458,"lng":131.5581,"note":"","ja":"柞原八幡宮","area":"大分県大分市"},
+    {"name":"도농 신사","prefecture":"미야자키현","category":"국폐대사","lat":32.3006,"lng":131.5647,"note":"","ja":"都農神社","area":"宮崎県児湯郡都農町"},
+    {"name":"Hirakiki Shrine","prefecture":"카고시마현","category":"국폐대사","lat":31.2333,"lng":130.5286,"note":"","ja":"枚聞神社","area":"鹿児島県指宿市"},
+    {"name":"가네사나 신사","prefecture":"사이타마현","category":"관폐중사","lat":36.175,"lng":139.0806,"note":"","ja":"金鑚神社","area":"埼玉県児玉郡神川町"},
+    {"name":"가마쿠라 궁","prefecture":"카나가와현","category":"관폐중사","lat":35.3267,"lng":139.5647,"note":"","ja":"鎌倉宮","area":"神奈川県鎌倉市"},
+    {"name":"Iinoya-gu","prefecture":"시즈오카현","category":"관폐중사","lat":34.8236,"lng":137.6628,"note":"","ja":"井伊谷宮","area":"静岡県浜松市浜名区引佐町井伊谷"},
+    {"name":"가네가사키구","prefecture":"후쿠이현","category":"관폐중사","lat":35.6603,"lng":136.0725,"note":"","ja":"金崎宮","area":"福井県敦賀市"},
+    {"name":"미카미 신사","prefecture":"시가현","category":"관폐중사","lat":35.0522,"lng":136.0394,"note":"","ja":"御上神社","area":"滋賀県野洲市"},
+    {"name":"기타노텐만구","prefecture":"교토부","category":"관폐중사","lat":35.0315,"lng":135.7351,"note":"","ja":"北野天満宮","area":"京都府京都市上京区"},
+    {"name":"요시다 신사","prefecture":"교토부","category":"관폐중사","lat":35.0236,"lng":135.7836,"note":"","ja":"吉田神社","area":"京都府京都市左京区"},
+    {"name":"오하라노 신사","prefecture":"교토부","category":"관폐중사","lat":34.9608,"lng":135.6569,"note":"","ja":"大原野神社","area":"京都府京都市西京区"},
+    {"name":"기후네 신사","prefecture":"교토부","category":"관폐중사","lat":35.1217,"lng":135.7628,"note":"","ja":"貴船神社","area":"京都府京都市左京区"},
+    {"name":"우메노미야 타이샤","prefecture":"교토부","category":"관폐중사","lat":35.0006,"lng":135.7036,"note":"","ja":"梅宮大社","area":"京都府京都市右京区"},
+    {"name":"자마 신사","prefecture":"오사카부","category":"관폐중사","lat":34.6817,"lng":135.5008,"note":"","ja":"坐摩神社","area":"大阪府大阪市中央区"},
+    {"name":"이쿠타 신사","prefecture":"효고현","category":"관폐중사","lat":34.6953,"lng":135.1906,"note":"","ja":"生田神社","area":"兵庫県神戸市中央区"},
+    {"name":"Nagata Jinja","prefecture":"효고현","category":"관폐중사","lat":34.6675,"lng":135.1481,"note":"","ja":"長田神社","area":"兵庫県神戸市長田区"},
+    {"name":"Watatsumi Shrine (Kai Jinja)","prefecture":"효고현","category":"관폐중사","lat":34.6294,"lng":135.0531,"note":"","ja":"海神社","area":"兵庫県神戸市垂水区"},
+    {"name":"쿠마노 나치 타이샤","prefecture":"와카야마현","category":"관폐중사","lat":33.6683,"lng":135.8906,"note":"","ja":"熊野那智大社","area":"和歌山県東牟婁郡那智勝浦町"},
+    {"name":"이다키소 신사","prefecture":"와카야마현","category":"관폐중사","lat":34.2025,"lng":135.2289,"note":"","ja":"伊太祁曽神社","area":"和歌山県和歌山市"},
+    {"name":"키비츠 신사","prefecture":"오카야마현","category":"관폐중사","lat":34.6711,"lng":133.8503,"note":"","ja":"吉備津神社","area":"岡山県岡山市北区吉備津"},
+    {"name":"이쓰쿠시마 신사","prefecture":"히로시마현","category":"관폐중사","lat":34.2958,"lng":132.3197,"note":"","ja":"厳島神社","area":"広島県廿日市市宮島町"},
+    {"name":"Sumiyoshi Shrine","prefecture":"야마구치현","category":"관폐중사","lat":34.0006,"lng":130.9536,"note":"","ja":"住吉神社","area":"山口県下関市一の宮住吉"},
+    {"name":"다자이후 텐만구","prefecture":"후쿠오카현","category":"관폐중사","lat":33.5194,"lng":130.5347,"note":"","ja":"太宰府天満宮","area":"福岡県太宰府市"},
+    {"name":"Hikosan Jingu","prefecture":"후쿠오카현","category":"관폐중사","lat":33.4808,"lng":130.9286,"note":"","ja":"英彦山神宮","area":"福岡県田川郡添田町"},
+    {"name":"야쓰시로구","prefecture":"구마모토현","category":"관폐중사","lat":32.5086,"lng":130.6003,"note":"","ja":"八代宮","area":"熊本県八代市"},
+    {"name":"하코다테 하치만궁","prefecture":"홋카이도","category":"국폐중사","lat":41.7583,"lng":140.7161,"note":"","ja":"函館八幡宮","area":"北海道函館市"},
+    {"name":"Shiwahiko Shrine","prefecture":"미야기현","category":"국폐중사","lat":38.3181,"lng":141.0264,"note":"","ja":"志波彦神社","area":"宮城県塩竈市"},
+    {"name":"시오가마 신사","prefecture":"미야기현","category":"국폐중사","lat":38.3186,"lng":141.0267,"note":"","ja":"鹽竈神社","area":"宮城県塩竈市"},
+    {"name":"Koshio Shrine","prefecture":"아키타현","category":"국폐중사","lat":39.7547,"lng":140.0664,"note":"","ja":"古四王神社","area":"秋田県秋田市"},
+    {"name":"Yudonosan Shrine","prefecture":"야마가타현","category":"국폐중사","lat":38.5367,"lng":139.9822,"note":"","ja":"湯殿山神社","area":"山形県鶴岡市"},
+    {"name":"데와삼산신사","prefecture":"야마가타현","category":"국폐중사","lat":38.7067,"lng":139.9617,"note":"","ja":"出羽三山神社 三神合祭殿","area":"山形県鶴岡市羽黒町"},
+    {"name":"Isasumi Shrine","prefecture":"후쿠시마현","category":"국폐중사","lat":37.4533,"lng":139.8539,"note":"","ja":"伊佐須美神社","area":"福島県大沼郡会津美里町"},
+    {"name":"Baba Tsutsukowake Shrine","prefecture":"후쿠시마현","category":"국폐중사","lat":37.0369,"lng":140.4022,"note":"","ja":"都々古別神社","area":"福島県東白川郡棚倉町馬場"},
+    {"name":"Yatsuki Tsutsukowake Shrine","prefecture":"후쿠시마현","category":"국폐중사","lat":37.0097,"lng":140.3958,"note":"","ja":"都々古別神社","area":"福島県東白川郡棚倉町八槻"},
+    {"name":"Sakatsura Isosaki Shrine","prefecture":"이바라키현","category":"국폐중사","lat":36.3606,"lng":140.6022,"note":"","ja":"酒列磯前神社","area":"茨城県ひたちなか市"},
+    {"name":"오아라이정 이소사키신사","prefecture":"이바라키현","category":"국폐중사","lat":36.3158,"lng":140.5878,"note":"","ja":"大洗磯前神社","area":"茨城県東茨城郡大洗町"},
+    {"name":"우쓰노미야 후타라산 신사","prefecture":"토치기현","category":"국폐중사","lat":36.5619,"lng":139.8825,"note":"","ja":"宇都宮二荒山神社","area":"栃木県宇都宮市"},
+    {"name":"닛코 후타라산 신사","prefecture":"토치기현","category":"국폐중사","lat":36.7583,"lng":139.5964,"note":"","ja":"日光二荒山神社","area":"栃木県日光市"},
+    {"name":"누키사키 신사","prefecture":"군마현","category":"국폐중사","lat":36.2589,"lng":138.8808,"note":"","ja":"一之宮貫前神社","area":"群馬県富岡市"},
+    {"name":"다마사키 신사","prefecture":"치바현","category":"국폐중사","lat":35.3728,"lng":140.3872,"note":"","ja":"玉前神社","area":"千葉県長生郡一宮町"},
+    {"name":"쓰루가오카하치만궁","prefecture":"카나가와현","category":"국폐중사","lat":35.3261,"lng":139.5564,"note":"","ja":"鶴岡八幡宮","area":"神奈川県鎌倉市"},
+    {"name":"사무카와 신사","prefecture":"카나가와현","category":"국폐중사","lat":35.3789,"lng":139.3828,"note":"","ja":"寒川神社","area":"神奈川県高座郡寒川町"},
+    {"name":"야히코 신사","prefecture":"니가타현","category":"국폐중사","lat":37.7067,"lng":138.8258,"note":"","ja":"彌彦神社","area":"新潟県西蒲原郡弥彦村"},
+    {"name":"Oyama Shrine Peak Sanctuary","prefecture":"토야마현","category":"국폐중사","lat":36.5742,"lng":137.6186,"note":"","ja":"雄山神社 峰本社","area":"富山県中新川郡立山町立山"},
+    {"name":"Etchu Takase Shrine","prefecture":"토야마현","category":"국폐중사","lat":36.5647,"lng":136.9536,"note":"","ja":"高瀬神社","area":"富山県南砺市"},
+    {"name":"이미즈 신사","prefecture":"토야마현","category":"국폐중사","lat":36.7553,"lng":137.0206,"note":"","ja":"射水神社","area":"富山県高岡市"},
+    {"name":"시라야마 히메 신사","prefecture":"이시카와현","category":"국폐중사","lat":36.4389,"lng":136.6342,"note":"","ja":"白山比咩神社","area":"石川県白山市"},
+    {"name":"Wakasahime Shrine","prefecture":"후쿠이현","category":"국폐중사","lat":35.4658,"lng":135.7508,"note":"","ja":"若狭姫神社","area":"福井県小浜市"},
+    {"name":"Wakasahiko Shrine","prefecture":"후쿠이현","category":"국폐중사","lat":35.4497,"lng":135.7558,"note":"","ja":"若狭彦神社","area":"福井県小浜市"},
+    {"name":"가와구치 아사마 신사","prefecture":"야마나시현","category":"국폐중사","lat":35.5297,"lng":138.7758,"note":"","ja":"河口浅間神社","area":"山梨県南都留郡富士河口湖町河口"},
+    {"name":"Togakushi-Jinja Chusha","prefecture":"나가노현","category":"국폐중사","lat":36.7428,"lng":138.0844,"note":"","ja":"戸隠神社 中社","area":"長野県長野市戸隠"},
+    {"name":"이쿠시마타루시마 신사","prefecture":"나가노현","category":"국폐중사","lat":36.3533,"lng":138.2258,"note":"","ja":"生島足島神社","area":"長野県上田市"},
+    {"name":"히다 이치노미야 미나시 신사","prefecture":"기후현","category":"국폐중사","lat":36.0886,"lng":137.2528,"note":"","ja":"飛騨一宮水無神社","area":"岐阜県高山市"},
+    {"name":"Kanbe Shrine","prefecture":"시즈오카현","category":"국폐중사","lat":34.9842,"lng":138.3758,"note":"","ja":"神部神社","area":"静岡県静岡市葵区宮ケ崎町"},
+    {"name":"이즈산 신사","prefecture":"시즈오카현","category":"국폐중사","lat":35.1169,"lng":139.0808,"note":"","ja":"伊豆山神社","area":"静岡県熱海市"},
+    {"name":"오쿠니 신사","prefecture":"시즈오카현","category":"국폐중사","lat":34.8258,"lng":137.8967,"note":"","ja":"小國神社","area":"静岡県周智郡森町"},
+    {"name":"마스미다 신사","prefecture":"아이치현","category":"국폐중사","lat":35.3061,"lng":136.8003,"note":"","ja":"真清田神社","area":"愛知県一宮市"},
+    {"name":"오와리 오쿠니미타마 신사","prefecture":"아이치현","category":"국폐중사","lat":35.2536,"lng":136.8089,"note":"","ja":"尾張大國霊神社","area":"愛知県稲沢市"},
+    {"name":"츠시마 신사","prefecture":"아이치현","category":"국폐중사","lat":35.1783,"lng":136.7183,"note":"","ja":"津島神社","area":"愛知県津島市"},
+    {"name":"Oagata Shrine","prefecture":"아이치현","category":"국폐중사","lat":35.3181,"lng":136.9692,"note":"","ja":"大縣神社","area":"愛知県犬山市"},
+    {"name":"아에쿠니 신사","prefecture":"미에현","category":"국폐중사","lat":34.7869,"lng":136.1367,"note":"","ja":"敢國神社","area":"三重県伊賀市"},
+    {"name":"모토이세 코노신사","prefecture":"교토부","category":"국폐중사","lat":35.5828,"lng":135.1969,"note":"","ja":"元伊勢籠神社","area":"京都府宮津市"},
+    {"name":"이즈모 대신궁","prefecture":"교토부","category":"국폐중사","lat":35.0561,"lng":135.5539,"note":"","ja":"出雲大神宮","area":"京都府亀岡市"},
+    {"name":"Iwa Shrine","prefecture":"효고현","category":"국폐중사","lat":35.1583,"lng":134.5772,"note":"","ja":"伊和神社","area":"兵庫県宍粟市"},
+    {"name":"이즈시 신사","prefecture":"효고현","category":"국폐중사","lat":35.4744,"lng":134.8778,"note":"","ja":"出石神社","area":"兵庫県豊岡市"},
+    {"name":"우베 신사","prefecture":"돗토리현","category":"국폐중사","lat":35.4839,"lng":134.2583,"note":"","ja":"宇倍神社","area":"鳥取県鳥取市"},
+    {"name":"Shitori Shrine","prefecture":"돗토리현","category":"국폐중사","lat":35.4747,"lng":133.8828,"note":"","ja":"倭文神社","area":"鳥取県東伯郡湯梨浜町"},
+    {"name":"미호 신사","prefecture":"시마네현","category":"국폐중사","lat":35.5619,"lng":133.315,"note":"","ja":"美保神社","area":"島根県松江市"},
+    {"name":"Mizuwakasu Shrine","prefecture":"시마네현","category":"국폐중사","lat":36.2306,"lng":133.2206,"note":"","ja":"水若酢神社","area":"島根県隠岐郡隠岐の島町"},
+    {"name":"Susa Shrine","prefecture":"시마네현","category":"국폐중사","lat":35.2128,"lng":132.7214,"note":"","ja":"須佐神社","area":"島根県出雲市"},
+    {"name":"Mononobe Shrine","prefecture":"시마네현","category":"국폐중사","lat":35.1881,"lng":132.5186,"note":"","ja":"物部神社","area":"島根県大田市"},
+    {"name":"히노사키신사","prefecture":"시마네현","category":"국폐중사","lat":35.4328,"lng":132.6289,"note":"","ja":"日御碕神社","area":"島根県出雲市"},
+    {"name":"키비츠히코 신사","prefecture":"오카야마현","category":"국폐중사","lat":34.6781,"lng":133.8647,"note":"","ja":"吉備津彦神社","area":"岡山県岡山市北区"},
+    {"name":"Kibitsu Jinja","prefecture":"오카야마현","category":"국폐중사","lat":34.5683,"lng":133.2458,"note":"","ja":"備後一宮 吉備津神社","area":"広島県福山市新市町宮内400","linkNote":"원본의 빙고 표기에 따라 구글 지도는 히로시마현 후쿠야마시의 기비쓰 신사로 연결됩니다."},
+    {"name":"Ani Shrine","prefecture":"오카야마현","category":"국폐중사","lat":34.6739,"lng":134.0042,"note":"","ja":"安仁神社","area":"岡山県岡山市東区"},
+    {"name":"Nakayama Shrine","prefecture":"오카야마현","category":"국폐중사","lat":35.0972,"lng":134.0008,"note":"","ja":"中山神社","area":"岡山県津山市"},
+    {"name":"Nunakuma Shrine","prefecture":"히로시마현","category":"국폐중사","lat":34.3811,"lng":133.38,"note":"","ja":"沼名前神社","area":"広島県福山市"},
+    {"name":"Hayatani Shrine","prefecture":"히로시마현","category":"국폐중사","lat":34.3644,"lng":132.3167,"note":"","ja":"速谷神社","area":"広島県廿日市市上平良"},
+    {"name":"Iminomiya Shrine","prefecture":"야마구치현","category":"국폐중사","lat":33.9961,"lng":130.9858,"note":"","ja":"忌宮神社","area":"山口県下関市"},
+    {"name":"Tamanoya Shrine","prefecture":"야마구치현","category":"국폐중사","lat":34.1333,"lng":131.5167,"note":"","ja":"玉祖神社","area":"山口県防府市"},
+    {"name":"오오사히코 신사","prefecture":"도쿠시마현","category":"국폐중사","lat":34.1611,"lng":134.4608,"note":"","ja":"大麻比古神社","area":"徳島県鳴門市"},
+    {"name":"Imbe Shrine","prefecture":"도쿠시마현","category":"국폐중사","lat":34.0531,"lng":134.5367,"note":"","ja":"忌部神社","area":"徳島県徳島市"},
+    {"name":"고토히라궁","prefecture":"카가와현","category":"국폐중사","lat":34.1839,"lng":133.8122,"note":"","ja":"金刀比羅宮","area":"香川県仲多度郡琴平町"},
+    {"name":"타무라 신사","prefecture":"카가와현","category":"국폐중사","lat":34.2869,"lng":134.0519,"note":"","ja":"田村神社","area":"香川県高松市"},
+    {"name":"Isono Shrine","prefecture":"에히메현","category":"국폐중사","lat":33.9031,"lng":133.1814,"note":"","ja":"伊曽乃神社","area":"愛媛県西条市"},
+    {"name":"도사 신사","prefecture":"고치현","category":"국폐중사","lat":33.5925,"lng":133.5714,"note":"","ja":"土佐神社","area":"高知県高知市"},
+    {"name":"Tashima Shrine","prefecture":"사가현","category":"국폐중사","lat":33.5539,"lng":129.8703,"note":"","ja":"田島神社","area":"佐賀県唐津市"},
+    {"name":"가이진 신사 (해신신사)","prefecture":"나가사키현","category":"국폐중사","lat":34.4276,"lng":129.3323,"note":"쓰시마","ja":"海神神社","area":"長崎県対馬市"},
+    {"name":"아메노타나가오 신사","prefecture":"나가사키현","category":"국폐중사","lat":33.7719,"lng":129.6865,"note":"이키섬","ja":"天手長男神社","area":"長崎県壱岐市郷ノ浦町田中触"},
+    {"name":"스와 신사","prefecture":"나가사키현","category":"국폐중사","lat":32.7523,"lng":129.8817,"note":"","ja":"諏訪神社","area":"長崎県長崎市"},
+    {"name":"Sasamuta Shrine","prefecture":"오이타현","category":"국폐중사","lat":33.1758,"lng":131.5831,"note":"","ja":"西寒多神社","area":"大分県大分市"},
+    {"name":"닛타 신사","prefecture":"카고시마현","category":"국폐중사","lat":31.8269,"lng":130.2917,"note":"","ja":"新田神社","area":"鹿児島県薩摩川内市"},
+    {"name":"Uesugi Shrine","prefecture":"야마가타현","category":"별격관폐사","lat":37.9089,"lng":140.1039,"note":"","ja":"上杉神社","area":"山形県米沢市"},
+    {"name":"Ryozen Shrine","prefecture":"후쿠시마현","category":"별격관폐사","lat":37.7667,"lng":140.6833,"note":"","ja":"霊山神社","area":"福島県伊達市"},
+    {"name":"토키와 신사","prefecture":"이바라키현","category":"별격관폐사","lat":36.3744,"lng":140.4539,"note":"","ja":"常磐神社","area":"茨城県水戸市"},
+    {"name":"가라사와야마 신사","prefecture":"토치기현","category":"별격관폐사","lat":36.3533,"lng":139.5986,"note":"","ja":"唐沢山神社","area":"栃木県佐野市"},
+    {"name":"닛코 동조궁","prefecture":"토치기현","category":"별격관폐사","lat":36.7581,"lng":139.5989,"note":"","ja":"日光東照宮","area":"栃木県日光市"},
+    {"name":"Komikado Shrine","prefecture":"치바현","category":"별격관폐사","lat":35.8858,"lng":140.3806,"note":"","ja":"小御門神社","area":"千葉県成田市"},
+    {"name":"야스쿠니 신사","prefecture":"도쿄도","category":"별격관폐사","lat":35.6942,"lng":139.7428,"note":"","ja":"靖國神社","area":"東京都千代田区"},
+    {"name":"쿠노잔 토쇼구","prefecture":"시즈오카현","category":"별격관폐사","lat":34.965,"lng":138.4667,"note":"","ja":"久能山東照宮","area":"静岡県静岡市駿河区"},
+    {"name":"오야마 신사","prefecture":"이시카와현","category":"별격관폐사","lat":36.5658,"lng":136.6558,"note":"","ja":"尾山神社","area":"石川県金沢市"},
+    {"name":"후쿠이 신사","prefecture":"후쿠이현","category":"별격관폐사","lat":36.0647,"lng":136.2206,"note":"","ja":"福井神社","area":"福井県福井市"},
+    {"name":"후지시마 신사","prefecture":"후쿠이현","category":"별격관폐사","lat":36.0506,"lng":136.2086,"note":"","ja":"藤島神社","area":"福井県福井市"},
+    {"name":"유키 신사","prefecture":"미에현","category":"별격관폐사","lat":34.6908,"lng":136.5178,"note":"","ja":"結城神社","area":"三重県津市"},
+    {"name":"Kitabatake Shrine","prefecture":"미에현","category":"별격관폐사","lat":34.5094,"lng":136.2575,"note":"","ja":"北畠神社","area":"三重県津市"},
+    {"name":"겐쿤 신사","prefecture":"교토부","category":"별격관폐사","lat":35.0381,"lng":135.7447,"note":"","ja":"建勲神社","area":"京都府京都市北区"},
+    {"name":"고오 신사","prefecture":"교토부","category":"별격관폐사","lat":35.0222,"lng":135.7589,"note":"","ja":"護王神社","area":"京都府京都市上京区"},
+    {"name":"도요쿠니 신사","prefecture":"교토부","category":"별격관폐사","lat":34.9914,"lng":135.7725,"note":"","ja":"豊国神社","area":"京都府京都市東山区"},
+    {"name":"나시노키 신사","prefecture":"교토부","category":"별격관폐사","lat":35.0247,"lng":135.7686,"note":"","ja":"梨木神社","area":"京都府京都市上京区"},
+    {"name":"시조나와테 신사","prefecture":"오사카부","category":"별격관폐사","lat":34.7317,"lng":135.6483,"note":"","ja":"四條畷神社","area":"大阪府四條畷市"},
+    {"name":"Abeno Shrine","prefecture":"오사카부","category":"별격관폐사","lat":34.6294,"lng":135.5014,"note":"","ja":"阿部野神社","area":"大阪府大阪市阿倍野区"},
+    {"name":"미나토가와 신사","prefecture":"효고현","category":"별격관폐사","lat":34.6828,"lng":135.1783,"note":"","ja":"湊川神社","area":"兵庫県神戸市中央区"},
+    {"name":"Tanzan Jinja","prefecture":"나라현","category":"별격관폐사","lat":34.4658,"lng":135.8625,"note":"","ja":"談山神社","area":"奈良県桜井市"},
+    {"name":"Nawa Shrine","prefecture":"돗토리현","category":"별격관폐사","lat":35.5019,"lng":133.4889,"note":"","ja":"名和神社","area":"鳥取県西伯郡大山町"},
+    {"name":"Toyosaka Shrine","prefecture":"야마구치현","category":"별격관폐사","lat":34.1894,"lng":131.4839,"note":"","ja":"豊榮神社","area":"山口県山口市"},
+    {"name":"Noda Shrine","prefecture":"야마구치현","category":"별격관폐사","lat":34.1897,"lng":131.4842,"note":"","ja":"野田神社","area":"山口県山口市"},
+    {"name":"Furukuma Shrine","prefecture":"야마구치현","category":"별격관폐사","lat":34.1869,"lng":131.4811,"note":"","ja":"古熊神社","area":"山口県山口市古熊"},
+    {"name":"야마우치 신사","prefecture":"고치현","category":"별격관폐사","lat":33.5558,"lng":133.5317,"note":"","ja":"山内神社","area":"高知県高知市"},
+    {"name":"사가신사","prefecture":"사가현","category":"별격관폐사","lat":33.2494,"lng":130.3017,"note":"","ja":"佐嘉神社","area":"佐賀県佐賀市"},
+    {"name":"기쿠치 신사","prefecture":"구마모토현","category":"별격관폐사","lat":32.9814,"lng":130.8122,"note":"","ja":"菊池神社","area":"熊本県菊池市"},
+    {"name":"테루쿠니 신사","prefecture":"카고시마현","category":"별격관폐사","lat":31.5936,"lng":130.5528,"note":"","ja":"照国神社","area":"鹿児島県鹿児島市"},
+    {"name":"이와키 산 신사","prefecture":"아오모리현","category":"국폐소사","lat":40.6125,"lng":140.3556,"note":"","ja":"岩木山神社","area":"青森県弘前市"},
+    {"name":"Komagata Shrine","prefecture":"이와테현","category":"국폐소사","lat":39.1439,"lng":141.1408,"note":"","ja":"駒形神社","area":"岩手県奥州市水沢"},
+    {"name":"지치부신사","prefecture":"사이타마현","category":"국폐소사","lat":35.9972,"lng":139.0828,"note":"","ja":"秩父神社","area":"埼玉県秩父市"},
+    {"name":"Okunitama Jinja","prefecture":"도쿄도","category":"관폐소사","lat":35.6678,"lng":139.4786,"note":"","ja":"大國魂神社","area":"東京都府中市"},
+    {"name":"하코네 신사","prefecture":"카나가와현","category":"국폐소사","lat":35.2047,"lng":139.0256,"note":"","ja":"箱根神社","area":"神奈川県足柄下郡箱根町"},
+    {"name":"와타쓰 신사","prefecture":"니가타현","category":"국폐소사","lat":38.0319,"lng":138.3847,"note":"","ja":"度津神社","area":"新潟県佐渡市"},
+    {"name":"Sugou Ishibe Shrine","prefecture":"이시카와현","category":"국폐소사","lat":36.315,"lng":136.3533,"note":"","ja":"菅生石部神社","area":"石川県加賀市"},
+    {"name":"Hotaka Shrine","prefecture":"나가노현","category":"국폐소사","lat":36.3381,"lng":137.9122,"note":"","ja":"穂高神社","area":"長野県安曇野市穂高"},
+    {"name":"이나바 신사","prefecture":"기후현","category":"국폐소사","lat":35.4244,"lng":136.7725,"note":"","ja":"伊奈波神社","area":"岐阜県岐阜市"},
+    {"name":"Toga Shrine","prefecture":"아이치현","category":"국폐소사","lat":34.8219,"lng":137.3814,"note":"","ja":"砥鹿神社 里宮","area":"愛知県豊川市"},
+    {"name":"오가미야마 신사","prefecture":"돗토리현","category":"국폐소사","lat":35.3781,"lng":133.5358,"note":"","ja":"大神山神社 奥宮","area":"鳥取県西伯郡大山町大山"},
+    {"name":"Isaniwa Shrine","prefecture":"에히메현","category":"국폐소사","lat":33.8519,"lng":132.7872,"note":"","ja":"伊佐爾波神社","area":"愛媛県松山市桜谷町"},
+    {"name":"스미요시 신사","prefecture":"후쿠오카현","category":"관폐소사","lat":33.5858,"lng":130.4136,"note":"","ja":"住吉神社","area":"福岡県福岡市博多区"},
+    {"name":"시카우미 신사","prefecture":"후쿠오카현","category":"관폐소사","lat":33.6706,"lng":130.3017,"note":"","ja":"志賀海神社","area":"福岡県福岡市東区"},
+    {"name":"카마도 신사","prefecture":"후쿠오카현","category":"관폐소사","lat":33.5358,"lng":130.5583,"note":"","ja":"宝満宮 竈門神社","area":"福岡県太宰府市"},
+    {"name":"나미노우에 궁","prefecture":"오키나와현","category":"관폐소사","lat":26.2206,"lng":127.6711,"note":"","ja":"波上宮","area":"沖縄県那覇市"},
+    {"name":"청안도사 (나치산)","prefecture":"와카야마현","category":"서국삼십삼소","lat":33.6686,"lng":135.89,"note":"제1번","ja":"青岸渡寺","area":"和歌山県那智勝浦町那智山"},
+    {"name":"기미이데라","prefecture":"와카야마현","category":"서국삼십삼소","lat":34.1856,"lng":135.1906,"note":"제2번","ja":"紀三井寺","area":"和歌山県和歌山市"},
+    {"name":"고카와데라","prefecture":"와카야마현","category":"서국삼십삼소","lat":34.2808,"lng":135.3533,"note":"제3번","ja":"粉河寺","area":"和歌山県紀の川市"},
+    {"name":"시복사","prefecture":"오사카부","category":"서국삼십삼소","lat":34.4842,"lng":135.3908,"note":"제4번","ja":"施福寺","area":"大阪府和泉市"},
+    {"name":"후지이데라","prefecture":"오사카부","category":"서국삼십삼소","lat":34.5714,"lng":135.5972,"note":"제5번","ja":"葛井寺","area":"大阪府藤井寺市"},
+    {"name":"쓰보사카데라","prefecture":"나라현","category":"서국삼십삼소","lat":34.4561,"lng":135.8089,"note":"제6번","ja":"壷阪寺","area":"奈良県高市郡高取町"},
+    {"name":"오카데라","prefecture":"나라현","category":"서국삼십삼소","lat":34.4717,"lng":135.8239,"note":"제7번","ja":"岡寺","area":"奈良県高市郡明日香村"},
+    {"name":"하세데라","prefecture":"나라현","category":"서국삼십삼소","lat":34.5358,"lng":135.9069,"note":"제8번","ja":"長谷寺","area":"奈良県桜井市初瀬"},
+    {"name":"남원당 (흥복사)","prefecture":"나라현","category":"서국삼십삼소","lat":34.6828,"lng":135.83,"note":"제9번","ja":"興福寺 南円堂","area":"奈良県奈良市登大路町"},
+    {"name":"미무로토지","prefecture":"교토부","category":"서국삼십삼소","lat":34.8994,"lng":135.8197,"note":"제10번","ja":"三室戸寺","area":"京都府宇治市"},
+    {"name":"다이고지","prefecture":"교토부","category":"서국삼십삼소","lat":34.9514,"lng":135.8208,"note":"제11번","ja":"醍醐寺","area":"京都府京都市伏見区醍醐"},
+    {"name":"정법사 (이와마데라)","prefecture":"시가현","category":"서국삼십삼소","lat":34.9372,"lng":135.8856,"note":"제12번","ja":"岩間寺 正法寺","area":"滋賀県大津市石山内畑町"},
+    {"name":"이시야마데라","prefecture":"시가현","category":"서국삼십삼소","lat":34.9606,"lng":135.9064,"note":"제13번","ja":"石山寺","area":"滋賀県大津市"},
+    {"name":"온조지 (미이데라)","prefecture":"시가현","category":"서국삼십삼소","lat":35.0128,"lng":135.8528,"note":"제14번","ja":"三井寺","area":"滋賀県大津市園城寺町"},
+    {"name":"이마쿠마노 관음사","prefecture":"교토부","category":"서국삼십삼소","lat":34.9819,"lng":135.7783,"note":"제15번","ja":"今熊野観音寺","area":"京都府京都市東山区"},
+    {"name":"기요미즈데라","prefecture":"교토부","category":"서국삼십삼소","lat":34.9949,"lng":135.785,"note":"제16번","ja":"清水寺","area":"京都府京都市東山区清水"},
+    {"name":"로쿠하라미츠지","prefecture":"교토부","category":"서국삼십삼소","lat":34.9972,"lng":135.7731,"note":"제17번","ja":"六波羅蜜寺","area":"京都府京都市東山区"},
+    {"name":"롯카쿠도 (정법사)","prefecture":"교토부","category":"서국삼십삼소","lat":35.0078,"lng":135.76,"note":"제18번","ja":"六角堂 頂法寺","area":"京都府京都市中京区"},
+    {"name":"행원사 (혁당)","prefecture":"교토부","category":"서국삼십삼소","lat":35.0136,"lng":135.7678,"note":"제19번","ja":"革堂 行願寺","area":"京都府京都市中京区"},
+    {"name":"니시야마 요시미네데라","prefecture":"교토부","category":"서국삼십삼소","lat":34.9389,"lng":135.6417,"note":"제20번","ja":"善峯寺","area":"京都府京都市西京区"},
+    {"name":"혈태사","prefecture":"교토부","category":"서국삼십삼소","lat":35.0069,"lng":135.5342,"note":"제21번","ja":"穴太寺","area":"京都府亀岡市"},
+    {"name":"소지지","prefecture":"오사카부","category":"서국삼십삼소","lat":34.8258,"lng":135.5786,"note":"제22번","ja":"総持寺","area":"大阪府茨木市"},
+    {"name":"카츠오지","prefecture":"오사카부","category":"서국삼십삼소","lat":34.8594,"lng":135.4911,"note":"제23번","ja":"勝尾寺","area":"大阪府箕面市"},
+    {"name":"나카야마데라","prefecture":"효고현","category":"서국삼십삼소","lat":34.8214,"lng":135.3675,"note":"제24번","ja":"中山寺","area":"兵庫県宝塚市"},
+    {"name":"청수사 (반슈)","prefecture":"효고현","category":"서국삼십삼소","lat":34.9664,"lng":135.0806,"note":"제25번","ja":"播州清水寺","area":"兵庫県加東市"},
+    {"name":"일승사","prefecture":"효고현","category":"서국삼십삼소","lat":34.8586,"lng":134.7869,"note":"제26번","ja":"一乗寺","area":"兵庫県加西市坂本町"},
+    {"name":"엔교지 (서사산)","prefecture":"효고현","category":"서국삼십삼소","lat":34.8778,"lng":134.6567,"note":"제27번","ja":"書寫山 圓教寺","area":"兵庫県姫路市書写"},
+    {"name":"성상사","prefecture":"교토부","category":"서국삼십삼소","lat":35.5806,"lng":135.1906,"note":"제28번","ja":"成相寺","area":"京都府宮津市"},
+    {"name":"마츠노오데라","prefecture":"교토부","category":"서국삼십삼소","lat":35.4986,"lng":135.4658,"note":"제29번","ja":"松尾寺","area":"京都府舞鶴市"},
+    {"name":"보엄사 (죽생도)","prefecture":"시가현","category":"서국삼십삼소","lat":35.4211,"lng":136.1436,"note":"제30번","ja":"宝厳寺","area":"滋賀県長浜市竹生島"},
+    {"name":"초메이지","prefecture":"시가현","category":"서국삼십삼소","lat":35.1614,"lng":136.0628,"note":"제31번","ja":"長命寺","area":"滋賀県近江八幡市"},
+    {"name":"관음정사","prefecture":"시가현","category":"서국삼십삼소","lat":35.1508,"lng":136.1772,"note":"제32번","ja":"観音正寺","area":"滋賀県近江八幡市安土町石寺"},
+    {"name":"화엄사 (谷汲)","prefecture":"기후현","category":"서국삼십삼소","lat":35.5381,"lng":136.6083,"note":"제33번","ja":"華厳寺","area":"岐阜県揖斐郡揖斐川町谷汲徳積"},
+    {"name":"스기모토테라","prefecture":"카나가와현","category":"판동삼십삼개소","lat":35.3236,"lng":139.5694,"note":"제1번","ja":"杉本寺","area":"神奈川県鎌倉市二階堂"},
+    {"name":"간덴지","prefecture":"카나가와현","category":"판동삼십삼개소","lat":35.3117,"lng":139.5606,"note":"제2번","ja":"岩殿寺","area":"神奈川県逗子市久木"},
+    {"name":"안양원","prefecture":"카나가와현","category":"판동삼십삼개소","lat":35.3139,"lng":139.5539,"note":"제3번","ja":"安養院","area":"神奈川県鎌倉市大町"},
+    {"name":"하세데라 (카마쿠라)","prefecture":"카나가와현","category":"판동삼십삼개소","lat":35.3125,"lng":139.5358,"note":"제4번","ja":"長谷寺","area":"神奈川県鎌倉市長谷"},
+    {"name":"승복사","prefecture":"카나가와현","category":"판동삼십삼개소","lat":35.3094,"lng":139.5336,"note":"제5번","ja":"勝福寺","area":"神奈川県小田原市飯泉"},
+    {"name":"장곡사 (飯山)","prefecture":"카나가와현","category":"판동삼십삼개소","lat":35.4489,"lng":139.2942,"note":"제6번","ja":"長谷寺 飯山観音","area":"神奈川県厚木市飯山"},
+    {"name":"광명사","prefecture":"카나가와현","category":"판동삼십삼개소","lat":35.3619,"lng":139.2806,"note":"제7번","ja":"光明寺","area":"神奈川県平塚市南金目"},
+    {"name":"성곡사","prefecture":"카나가와현","category":"판동삼십삼개소","lat":35.4219,"lng":139.3172,"note":"제8번","ja":"星谷寺","area":"神奈川県座間市入谷"},
+    {"name":"자광사","prefecture":"사이타마현","category":"판동삼십삼개소","lat":36.0019,"lng":139.2131,"note":"제9번","ja":"慈光寺","area":"埼玉県比企郡ときがわ町"},
+    {"name":"정법사 (암전관음)","prefecture":"사이타마현","category":"판동삼십삼개소","lat":35.9981,"lng":139.3519,"note":"제10번","ja":"正法寺","area":"埼玉県東松山市岩殿"},
+    {"name":"안락사 (吉見)","prefecture":"사이타마현","category":"판동삼십삼개소","lat":36.0028,"lng":139.3872,"note":"제11번","ja":"安楽寺","area":"埼玉県比企郡吉見町御所"},
+    {"name":"자은사","prefecture":"사이타마현","category":"판동삼십삼개소","lat":35.9619,"lng":139.7117,"note":"제12번","ja":"慈恩寺","area":"埼玉県さいたま市岩槻区"},
+    {"name":"센소지","prefecture":"도쿄도","category":"판동삼십삼개소","lat":35.7148,"lng":139.7967,"note":"제13번","ja":"浅草寺","area":"東京都台東区浅草2-3-1","placeId":"ChIJ8T1GpMGOGGARDYGSgpooDWw"},
+    {"name":"구법사 (구마마)","prefecture":"치바현","category":"판동삼십삼개소","lat":35.7381,"lng":139.9083,"note":"제14번","ja":"真間山 弘法寺","area":"千葉県市川市真間"},
+    {"name":"백화사","prefecture":"군마현","category":"판동삼십삼개소","lat":36.3117,"lng":139.0289,"note":"제15번","ja":"長谷寺 白岩観音","area":"群馬県高崎市白岩町"},
+    {"name":"수택사","prefecture":"군마현","category":"판동삼십삼개소","lat":36.4889,"lng":138.9228,"note":"제16번","ja":"水澤寺","area":"群馬県渋川市伊香保町水沢"},
+    {"name":"만복사 (出流)","prefecture":"토치기현","category":"판동삼십삼개소","lat":36.4386,"lng":139.5886,"note":"제17번","ja":"満願寺","area":"栃木県栃木市出流町"},
+    {"name":"중선사 (중禪寺)","prefecture":"토치기현","category":"판동삼십삼개소","lat":36.7289,"lng":139.4883,"note":"제18번","ja":"中禅寺 立木観音","area":"栃木県日光市中禅寺"},
+    {"name":"대谷寺","prefecture":"토치기현","category":"판동삼십삼개소","lat":36.5986,"lng":139.8219,"note":"제19번","ja":"大谷寺","area":"栃木県宇都宮市大谷町"},
+    {"name":"서명사 (益子)","prefecture":"토치기현","category":"판동삼십삼개소","lat":36.5606,"lng":140.1136,"note":"제20번","ja":"西明寺","area":"栃木県芳賀郡益子町"},
+    {"name":"일륜사 (八溝)","prefecture":"이바라키현","category":"판동삼십삼개소","lat":36.8375,"lng":140.2644,"note":"제21번","ja":"日輪寺","area":"茨城県久慈郡大子町"},
+    {"name":"좌죽사","prefecture":"이바라키현","category":"판동삼십삼개소","lat":36.5242,"lng":140.4908,"note":"제22번","ja":"佐竹寺","area":"茨城県常陸太田市天神林町"},
+    {"name":"정복사 (佐竹)","prefecture":"이바라키현","category":"판동삼십삼개소","lat":36.315,"lng":140.4578,"note":"제23번","ja":"正福寺","area":"茨城県笠間市笠間"},
+    {"name":"우인관음 (우인사)","prefecture":"이바라키현","category":"판동삼십삼개소","lat":36.2828,"lng":140.1086,"note":"제24번","ja":"楽法寺 雨引観音","area":"茨城県桜川市本木"},
+    {"name":"대어당 (筑波)","prefecture":"이바라키현","category":"판동삼십삼개소","lat":36.2144,"lng":140.1011,"note":"제25번","ja":"大御堂","area":"茨城県つくば市筑波"},
+    {"name":"청농사","prefecture":"카나가와현","category":"판동삼십삼개소","lat":35.4578,"lng":139.2781,"note":"제26번","ja":"清瀧寺","area":"茨城県土浦市小野1151","linkNote":"원본의 순례 번호에 따라 구글 지도는 이바라키현 쓰치우라시의 반도 26번 사찰로 연결됩니다."},
+    {"name":"원복사 (飯沼)","prefecture":"치바현","category":"판동삼십삼개소","lat":35.7336,"lng":140.8317,"note":"제27번","ja":"円福寺 飯沼観音","area":"千葉県銚子市馬場町"},
+    {"name":"용정원","prefecture":"치바현","category":"판동삼십삼개소","lat":35.8306,"lng":140.2394,"note":"제28번","ja":"龍正院","area":"千葉県成田市滑川"},
+    {"name":"천엽사","prefecture":"치바현","category":"판동삼십삼개소","lat":35.5908,"lng":140.1339,"note":"제29번","ja":"千葉寺","area":"千葉県千葉市中央区千葉寺町"},
+    {"name":"고장사","prefecture":"치바현","category":"판동삼십삼개소","lat":35.2536,"lng":140.0631,"note":"제30번","ja":"高蔵寺","area":"千葉県木更津市矢那"},
+    {"name":"Kasamaori-寺","prefecture":"치바현","category":"판동삼십삼개소","lat":35.3994,"lng":140.2003,"note":"제31번","ja":"笠森寺","area":"千葉県長生郡長南町笠森"},
+    {"name":"청수사 (이sumi)","prefecture":"치바현","category":"판동삼십삼개소","lat":35.3086,"lng":140.3236,"note":"제32번","ja":"清水寺","area":"千葉県いすみ市岬町鴨根"},
+    {"name":"나고사 (館山)","prefecture":"치바현","category":"판동삼십삼개소","lat":34.9819,"lng":139.8458,"note":"제33번","ja":"那古寺","area":"千葉県館山市那古"},
+    {"name":"사만부사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0022,"lng":139.1008,"note":"제1번","ja":"四萬部寺","area":"埼玉県秩父市栃谷"},
+    {"name":"진복사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0125,"lng":139.1219,"note":"제2번","ja":"真福寺","area":"埼玉県秩父市山田"},
+    {"name":"상천사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0275,"lng":139.1017,"note":"제3번","ja":"常泉寺","area":"埼玉県秩父市山田"},
+    {"name":"금창사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0194,"lng":139.0967,"note":"제4번","ja":"金昌寺","area":"埼玉県秩父市山田"},
+    {"name":"어가당 (장흥사)","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0097,"lng":139.1042,"note":"제5번","ja":"語歌堂","area":"埼玉県横瀬町横瀬"},
+    {"name":"보쿠운 절","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0142,"lng":139.0864,"note":"제6번","ja":"卜雲寺","area":"埼玉県横瀬町横瀬"},
+    {"name":"법장사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0122,"lng":139.0831,"note":"제7번","ja":"法長寺","area":"埼玉県横瀬町横瀬"},
+    {"name":"서선사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0083,"lng":139.0847,"note":"제8번","ja":"西善寺","area":"埼玉県横瀬町横瀬"},
+    {"name":"명지사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9792,"lng":139.1022,"note":"제9번","ja":"明智寺","area":"埼玉県横瀬町横瀬"},
+    {"name":"대자사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9936,"lng":139.1072,"note":"제10번","ja":"大慈寺","area":"埼玉県横瀬町横瀬"},
+    {"name":"상락사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9869,"lng":139.0967,"note":"제11번","ja":"常楽寺","area":"埼玉県秩父市熊木町"},
+    {"name":"야판사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9864,"lng":139.0917,"note":"제12번","ja":"野坂寺","area":"埼玉県秩父市野坂町"},
+    {"name":"자안사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9856,"lng":139.0933,"note":"제13번","ja":"慈眼寺","area":"埼玉県秩父市東町"},
+    {"name":"금궁방","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9964,"lng":139.0869,"note":"제14번","ja":"今宮坊","area":"埼玉県秩父市中町"},
+    {"name":"소림사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9953,"lng":139.0856,"note":"제15번","ja":"少林寺","area":"埼玉県秩父市番場町"},
+    {"name":"서광사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9961,"lng":139.0806,"note":"제16번","ja":"西光寺","area":"埼玉県秩父市中村町"},
+    {"name":"정림사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9986,"lng":139.0886,"note":"제17번","ja":"定林寺","area":"埼玉県秩父市桜木町"},
+    {"name":"신문사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9978,"lng":139.0942,"note":"제18번","ja":"神門寺","area":"埼玉県秩父市下宮地町"},
+    {"name":"용석사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9933,"lng":139.0911,"note":"제19번","ja":"龍石寺","area":"埼玉県秩父市大畑町"},
+    {"name":"암지상당","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9922,"lng":139.0875,"note":"제20번","ja":"岩之上堂","area":"埼玉県秩父市寺尾"},
+    {"name":"관음사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9983,"lng":139.0847,"note":"제21번","ja":"観音寺","area":"埼玉県秩父市寺尾"},
+    {"name":"영복사 동자당","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9975,"lng":139.0811,"note":"제22번","ja":"童子堂","area":"埼玉県秩父市寺尾"},
+    {"name":"음악사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0039,"lng":139.0617,"note":"제23번","ja":"音楽寺","area":"埼玉県秩父市寺尾"},
+    {"name":"법천사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0028,"lng":139.0731,"note":"제24번","ja":"法泉寺","area":"埼玉県秩父市別所"},
+    {"name":"구창사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9981,"lng":139.0689,"note":"제25번","ja":"久昌寺","area":"埼玉県秩父市久那"},
+    {"name":"원융사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9869,"lng":139.0808,"note":"제26번","ja":"円融寺","area":"埼玉県秩父市下影森"},
+    {"name":"대연사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9911,"lng":139.0736,"note":"제27번","ja":"大渕寺","area":"埼玉県秩父市上影森"},
+    {"name":"교립당","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9861,"lng":139.0706,"note":"제28번","ja":"橋立堂","area":"埼玉県秩父市上影森"},
+    {"name":"장천원","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9806,"lng":139.0653,"note":"제29번","ja":"長泉院","area":"埼玉県秩父市荒川上田野"},
+    {"name":"법운사","prefecture":"사이타마현","category":"진부삼십사개소","lat":35.9619,"lng":138.9961,"note":"제30번","ja":"法雲寺","area":"埼玉県秩父市荒川白久"},
+    {"name":"관음원","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0469,"lng":138.9397,"note":"제31번","ja":"観音院","area":"埼玉県秩父郡小鹿野町飯田"},
+    {"name":"법성사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0289,"lng":138.9897,"note":"제32번","ja":"法性寺","area":"埼玉県秩父郡小鹿野町般若"},
+    {"name":"국수사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0825,"lng":139.0664,"note":"제33번","ja":"菊水寺","area":"埼玉県秩父市下吉田"},
+    {"name":"수잠사","prefecture":"사이타마현","category":"진부삼십사개소","lat":36.0683,"lng":139.0436,"note":"제34번","ja":"水潜寺","area":"埼玉県秩父郡皆野町下日野沢"}
+  ];
+  const el = id => document.getElementById(id);
+  const templeCategories = new Set(['서국삼십삼소','판동삼십삼개소','진부삼십사개소']);
+  const sections = {
+    shrine: {name:'신사', label:'사격', items:places.filter(p => !templeCategories.has(p.category))},
+    temple: {name:'사찰', label:'순례 코스', items:places.filter(p => templeCategories.has(p.category))}
+  };
+  const newFilters = () => ({category:new Set(), prefecture:new Set(), text:''});
+  const filters = {shrine:newFilters(), temple:newFilters()};
+  const mobile = matchMedia('(max-width:768px)');
+  const pinSvg = '<svg aria-hidden="true"><use href="#pin"/></svg>';
+  let mode = 'shrine', visible = [], map, layer, mapFailed = false;
+  const markers = new Map(), rows = new Map();
+  const views = Array.from(document.querySelectorAll('.view'));
+
+  // The map uses the original coordinates. A Google Maps search always uses a named place.
+  function googleMapsUrl(item) {
+    const url = new URL('https://www.google.com/maps/search/');
+    url.searchParams.set('api', '1');
+    url.searchParams.set('query', item.ja + ' ' + item.area);
+    if (item.placeId) url.searchParams.set('query_place_id', item.placeId);
+    return url.href;
   }
 
-  function initButtons() {
-    const existingCats = new Set(shrinesData.map(s => s.category));
-    const sortedCategories = categoryOrder.filter(c => c === 'ALL' || existingCats.has(c));
-
-    const catContainer = document.getElementById('category-buttons');
-    sortedCategories.forEach(cat => {
-      const btn = document.createElement('button');
-      btn.className = `btn ${cat === 'ALL' ? 'active' : ''}`;
-      
-      const colorDot = cat !== 'ALL' ? `<span class="color-dot" style="background:${categoryColors[cat] || '#2563eb'}"></span>` : '';
-      btn.innerHTML = `${colorDot}${cat === 'ALL' ? '전체' : cat}`;
-      btn.dataset.value = cat;
-      btn.onclick = () => toggleCategory(cat);
-      catContainer.appendChild(btn);
-    });
-
-    const existingPrefs = new Set(shrinesData.map(s => s.prefecture));
-    const sortedPrefectures = prefOrder.filter(p => p === 'ALL' || existingPrefs.has(p));
-
-    const prefContainer = document.getElementById('pref-buttons');
-    sortedPrefectures.forEach(pref => {
-      const btn = document.createElement('button');
-      btn.className = `btn ${pref === 'ALL' ? 'active' : ''}`;
-      btn.textContent = pref === 'ALL' ? '전체' : pref;
-      btn.dataset.value = pref;
-      btn.onclick = () => togglePrefecture(pref);
-      prefContainer.appendChild(btn);
-    });
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+  function dot(item) {
+    const d = element('span','dot');
+    d.style.setProperty('--pin',categoryColors[item.category]);
+    return d;
+  }
+  function googleLink(item, compact) {
+    const a = element('a',compact ? 'to-google' : 'open-google');
+    a.href = googleMapsUrl(item);
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.title = item.name + ' · 구글 지도에서 열기';
+    a.setAttribute('aria-label',a.title);
+    a.innerHTML = pinSvg;
+    if (!compact) a.append('구글 지도에서 열기');
+    return a;
+  }
+  function popup(item) {
+    const card = element('div','popup-card');
+    const meta = element('div','pop-meta');
+    meta.append(dot(item),item.category, ' · ', item.prefecture);
+    const ja = element('p','',item.ja);
+    ja.lang = 'ja';
+    card.append(meta,element('h3','',item.name),ja);
+    if (item.note) card.append(element('p','note',item.note));
+    if (item.linkNote) card.append(element('p','note',item.linkNote));
+    card.append(googleLink(item,false));
+    return card;
   }
 
-  function toggleCategory(cat) {
-    if (cat === 'ALL') {
-      selectedCategories.clear();
-      selectedCategories.add('ALL');
-    } else {
-      selectedCategories.delete('ALL');
-      if (selectedCategories.has(cat)) {
-        selectedCategories.delete(cat);
-        if (selectedCategories.size === 0) selectedCategories.add('ALL');
-      } else {
-        selectedCategories.add(cat);
-      }
+  function setList(open) {
+    open = open && mobile.matches;
+    document.body.classList.toggle('list-open',open);
+    el('switch-view').setAttribute('aria-expanded',String(open));
+    el('switch-view').querySelector('span').textContent = open ? '지도 보기' : '목록 · 필터';
+    el('switch-view').querySelector('use').setAttribute('href',open ? '#map-icon':'#layers');
+    if (!open && map) map.invalidateSize({pan:false});
+  }
+  function selectPlace(item) {
+    if (!map || !markers.has(item)) {
+      window.open(googleMapsUrl(item),'_blank','noopener,noreferrer');
+      return;
     }
-    updateButtonStyles(document.getElementById('category-buttons'), selectedCategories);
+    setList(false);
+    map.setView([item.lat,item.lng],Math.max(14,map.getZoom()),{animate:false});
+    markers.get(item).openPopup();
+  }
+
+  function renderList() {
+    rows.clear();
+    const list = document.createDocumentFragment();
+    for (const item of visible) {
+      const line = element('li','row'), info = element('span','info');
+      const btn = element('button','row-main');
+      btn.title = item.name + ' · ' + item.ja;
+      const note = item.note.startsWith('제') ? ' · ' + item.note : '';
+      info.append(element('span','main-name',item.name),element('span','sub',item.prefecture+' · '+item.category+note));
+      btn.append(dot(item),info);
+      btn.addEventListener('click',() => selectPlace(item));
+      line.append(btn,googleLink(item,true));
+      rows.set(item,line);
+      list.append(line);
+    }
+    el('list').replaceChildren(list);
+    el('empty').hidden = visible.length > 0;
+    el('match-count').textContent = visible.length;
+    el('kind').textContent = sections[mode].name;
+    el('apply').textContent = visible.length ? visible.length+'곳 지도에서 보기' : '지도 보기';
+  }
+
+  function makeChips(group, field, order) {
+    const available = new Set(sections[mode].items.map(i => i[field]));
+    group.replaceChildren();
+    for (const value of order) {
+      if (value !== 'ALL' && !available.has(value)) continue;
+      const chip = element('button','chip');
+      chip.dataset.value = value;
+      if (field === 'category' && value !== 'ALL') chip.append(dot({category:value}));
+      chip.append(value === 'ALL' ? '전체' : value);
+      chip.onclick = () => {
+        const set = filters[mode][field];
+        if (value === 'ALL') set.clear();
+        else if (set.has(value)) set.delete(value);
+        else set.add(value);
+        render();
+      };
+      group.append(chip);
+    }
+  }
+  function syncChips(group,values) {
+    for (const button of group.children) {
+      const key = button.dataset.value;
+      button.setAttribute('aria-pressed',String(key === 'ALL' ? !values.size : values.has(key)));
+    }
+  }
+  function normalize(text) {
+    return text.normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+  }
+  function render() {
+    const {category,prefecture,text} = filters[mode];
+    const words = text.trim().split(/\s+/).map(normalize);
+    visible = sections[mode].items.filter(item => {
+      if (category.size && !category.has(item.category)) return false;
+      if (prefecture.size && !prefecture.has(item.prefecture)) return false;
+      const key = normalize([item.name,item.ja,item.prefecture,item.area,item.category,item.note].join(' '));
+      return words.every(w => key.includes(w));
+    });
+    syncChips(el('category-buttons'),category);
+    syncChips(el('pref-buttons'),prefecture);
+    el('region-value').textContent = !prefecture.size ? '전국' : prefecture.size===1 ? [...prefecture][0] : prefecture.size+'개 지역';
+    el('reset').disabled = !category.size && !prefecture.size && !text;
+    renderList();
+    renderMap();
+  }
+  function setMode(next) {
+    mode = next;
+    const section = sections[mode];
+    document.body.dataset.mode = mode;
+    views.forEach(v=>v.setAttribute('aria-pressed',String(v.dataset.mode === mode)));
+    el('category-title').textContent = section.label;
+    el('regions').open = false;
+    el('search').value = filters[mode].text;
+    el('search').placeholder = section.name + ' 이름 또는 지역 검색';
+    el('scroll').scrollTop = 0;
+    makeChips(el('category-buttons'),'category',categoryOrder);
+    makeChips(el('pref-buttons'),'prefecture',prefOrder);
     render();
   }
-
-  function togglePrefecture(pref) {
-    if (pref === 'ALL') {
-      selectedPrefectures.clear();
-      selectedPrefectures.add('ALL');
-    } else {
-      selectedPrefectures.delete('ALL');
-      if (selectedPrefectures.has(pref)) {
-        selectedPrefectures.delete(pref);
-        if (selectedPrefectures.size === 0) selectedPrefectures.add('ALL');
-      } else {
-        selectedPrefectures.add(pref);
-      }
+  views.forEach(btn => {
+    const key = btn.dataset.mode;
+    btn.querySelector('.total').textContent = sections[key].items.length;
+    btn.onclick = () => setMode(key);
+  });
+  el('search').oninput = event => { filters[mode].text = event.target.value; render(); };
+  el('search').onkeydown = event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    if (visible.length === 1) selectPlace(visible[0]);
+    else if (visible.length && map) setList(false);
+  };
+  el('reset').onclick = el('clear').onclick = () => { filters[mode] = newFilters(); setMode(mode); };
+  el('switch-view').onclick = () => setList(!document.body.classList.contains('list-open'));
+  el('apply').onclick = () => setList(false);
+  document.addEventListener('keydown',event => {
+    if (event.key === 'Escape' && event.target !== el('search')) {
+      if (el('regions').open) el('regions').open = false;
+      else setList(false);
     }
-    updateButtonStyles(document.getElementById('pref-buttons'), selectedPrefectures);
-    render();
-  }
+  });
 
-  function updateButtonStyles(container, selectedSet) {
-    container.querySelectorAll('.btn').forEach(btn => {
-      if (selectedSet.has(btn.dataset.value)) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+  function showBounds() {
+    if (!map || !visible.length) return;
+    map.fitBounds(visible.map(i=>[i.lat,i.lng]),{
+      paddingTopLeft:[26,65],paddingBottomRight:[30,40],maxZoom:15,animate:false
     });
   }
-
-      function render() {
-    activeMarkers.forEach(m => map.removeLayer(m));
-    activeMarkers = [];
-    const bounds = [];
-    let matchCount = 0;
-
-    shrinesData.forEach(item => {
-      const matchCat = selectedCategories.has('ALL') || selectedCategories.has(item.category);
-      const matchPref = selectedPrefectures.has('ALL') || selectedPrefectures.has(item.prefecture);
-
-      if (matchCat && matchPref) {
-        matchCount++;
-        const pinColor = categoryColors[item.category] || '#2563eb';
-        const customIcon = createCustomPin(pinColor);
-
-        // 아이폰/안드로이드 구글 지도 앱 연동 표준 딥링크
-        const gmapsUrl = `https://maps.google.com/?q=${item.lat},${item.lng}(${encodeURIComponent(item.name)})`;
-
-        const marker = L.marker([item.lat, item.lng], { icon: customIcon })
-          .bindPopup(`
-            <div class="popup-card">
-              <span class="badge" style="background:${pinColor}">${item.category}</span>
-              <h3>${item.name}</h3>
-              <p><b>지역:</b> ${item.prefecture}</p>
-              ${item.note ? `<p><b>비고:</b> ${item.note}</p>` : ''}
-              <a href="${gmapsUrl}" target="_blank" rel="noopener">구글 지도 앱에서 열기 →</a>
-            </div>
-          `);
-        marker.addTo(map);
-        activeMarkers.push(marker);
-        bounds.push([item.lat, item.lng]);
-      }
-    });
-
-    document.getElementById('match-count').textContent = matchCount;
-
-    if (bounds.length > 0) {
-      map.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
-    }
+  el('fit').onclick = () => { map.closePopup(); showBounds(); };
+  function setDensity() {
+    el('map').classList.toggle('compact',map.getZoom()<8);
   }
-
-
-
-  function toggleSidebar() {
-    const sidebar = document.getElementById('sidebar');
-    const toggleBtn = document.getElementById('toggle-filter-btn');
-    sidebar.classList.toggle('open');
-    
-    if (sidebar.classList.contains('open')) {
-      toggleBtn.textContent = '닫기 ✕';
-    } else {
-      toggleBtn.textContent = '필터 설정 ⚙️';
-      setTimeout(() => map.invalidateSize(), 300);
+  function renderMap() {
+    if (!map) return;
+    map.closePopup();
+    layer.clearLayers();
+    markers.clear();
+    el('fit').hidden = !visible.length;
+    el('fallback').hidden = visible.length > 0;
+    if (!visible.length) {
+      const reset = element('button','','전체 보기');
+      reset.onclick = el('clear').onclick;
+      el('fallback').replaceChildren('조건에 맞는 장소가 없습니다.',reset);
+      return;
     }
+    for (const item of visible) {
+      const icon = L.divIcon({
+        className:'pin-icon',iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-25],
+        html:'<span class="pin" style="--pin:'+categoryColors[item.category]+'"></span>'
+      });
+      const label = item.name+' ('+item.ja+') · '+item.prefecture;
+      const marker = L.marker([item.lat,item.lng],{icon,title:label,alt:label,riseOnHover:true});
+      marker.bindPopup(()=>popup(item),{maxWidth:272,autoPanPaddingTopLeft:[12,58],autoPanPaddingBottomRight:[12,20]});
+      marker.on('popupopen',()=>{
+        marker.getElement()?.classList.add('chosen');
+        rows.get(item)?.classList.add('current');
+      });
+      marker.on('popupclose',()=>{
+        marker.getElement()?.classList.remove('chosen');
+        rows.get(item)?.classList.remove('current');
+      });
+      markers.set(item,marker);
+      marker.addTo(layer);
+      marker.getElement()?.setAttribute('aria-label',label);
+    }
+    showBounds();
+    setDensity();
   }
-
-  initButtons();
-  render();
+  function noMap() {
+    mapFailed = true;
+    el('fallback').hidden = false;
+    const btn = element('button','','다시 시도');
+    btn.onclick = () => window.location.reload();
+    el('fallback').replaceChildren('지도를 불러오지 못했습니다. 목록에서 구글 지도를 열 수 있습니다.',btn);
+    setList(true);
+  }
+  function startMap() {
+    if (!window.L) return noMap();
+    map = L.map('map',{zoomControl:false,zoomSnap:0.25,zoomDelta:1,minZoom:2,maxZoom:18}).setView([36,138],5);
+    L.control.zoom({position:'bottomright',zoomInTitle:'확대',zoomOutTitle:'축소'}).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+      maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+    }).addTo(map);
+    layer = L.layerGroup().addTo(map);
+    map.on('zoomend',setDensity);
+    renderMap();
+  }
+  mobile.addEventListener('change',() => {setList(mapFailed);requestAnimationFrame(showBounds)});
+  setMode('shrine');
+  // The list and Google links work even if the mapping library cannot load.
+  const lib = document.createElement('script');
+  lib.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  lib.onload = startMap;
+  lib.onerror = noMap;
+  document.head.append(lib);
 </script>
 </body>
 </html>
