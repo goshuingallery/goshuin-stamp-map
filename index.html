@@ -269,10 +269,114 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
 @media(max-height:510px) and (max-width:375px){
   .view .total{font-size:12px}.view{font-size:13px;gap:3px}
 }
+/* 방문 목록은 신사·사찰 탭에서 함께 쓴다. */
+:root{--visit:#11675e;--visit-pale:#ebf7f3}
+.visit-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.visit-actions>*,:is(.visit-pick,#browse-visits){display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid var(--rule);border-radius:9px;font-size:14px;letter-spacing:-.025em;font-weight:650;text-decoration:none;white-space:nowrap}
+.visit-actions .ui-icon,.visit-pick .ui-icon{width:17px;height:17px}
+#open-visits,.visit-pick[aria-pressed=true]{background:var(--visit-pale);color:var(--visit);border-color:#bcded5}
+#visit-count,.visit-num{line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;min-width:22px;height:22px;display:grid;place-items:center;padding:0 5px;border-radius:20px;color:white;background:var(--visit)}
+#visit-count{font-size:13px}
+#review-link{color:#354961}
+#review-link .exit{width:14px;height:14px;color:#63798f}
+.visit-pick{flex-shrink:0;gap:3px;min-width:57px;min-height:42px;color:var(--visit);font-size:13px}
+.visit-pick .ui-icon{width:15px;height:15px;stroke-width:2}
+#map .popup-card .visit-pick{width:100%;margin-top:11px;border-color:#bcded5;font-size:14px;gap:6px}
+#map .popup-card .open-google{margin-top:7px}
+#map .pin-icon.in-visit::after{content:"✓";display:grid;place-items:center;background:var(--visit);color:white;font:bold 11px/1 sans-serif;border:1.5px solid white;border-radius:100%;width:15px;height:15px;box-shadow:0 1px 4px #13273b44;position:absolute;top:-19px;right:-5px}
+#map.compact .pin-icon.in-visit::after{top:-2px;right:0}
+#map .pin-icon.in-visit{z-index:9500!important}
+#map .visit-marker{border:2px solid white;display:grid;place-items:center;border-radius:50%;color:white;font-size:13px;font-weight:750;background:var(--visit);box-shadow:0 1px 6px #192a4055;font-variant-numeric:tabular-nums}
+#visit-banner{position:absolute;top:18px;left:16px;z-index:2;display:flex;align-items:center;gap:12px;max-width:calc(100% - 154px);padding:5px 6px 5px 12px;box-shadow:0 2px 10px #192a4026;border-radius:10px;background:white;font-size:14px;font-weight:700;color:var(--visit);word-break:keep-all}
+#visit-banner small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+#leave-visits,#visits .line button{min-height:35px;white-space:nowrap;padding:4px 10px;border-radius:7px;background:var(--faint);font-size:13px;font-weight:600;color:var(--ink)}
+#visit-banner:not([hidden])~#tile-status{top:83px}
+#visits{width:min(480px,calc(100vw - 24px));max-height:90vh;max-height:90dvh;overflow:hidden}
+#visits[open]{display:flex;flex-direction:column}
+#visits .line{position:static;padding:12px 18px;flex-shrink:0}
+#visit-total{font-weight:650;color:var(--visit);font-size:15px;margin-left:3px}
+#visit-summary,#visit-footer{padding:13px 18px;flex-shrink:0}
+#visit-summary{background:#f4faf8;border-bottom:1px solid #dcece6}
+.visit-stat,.visit-meta,.visit-stat label{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.visit-stat{font-size:13px;color:#3d5e5a}
+.visit-stat strong{font-size:21px;margin-left:8px;font-variant-numeric:tabular-nums;color:#10584f;letter-spacing:-.04em}
+.visit-stat label{min-height:33px;font-size:13px;color:var(--ink);font-weight:600;gap:6px;cursor:pointer;white-space:nowrap}
+#fix-start{accent-color:var(--visit)}
+.visit-meta{font-size:12.5px;color:var(--muted);word-break:keep-all;min-height:26px}
+.visit-meta button{font-weight:650;color:var(--visit);text-decoration:underline;text-underline-offset:3px;min-height:30px;white-space:nowrap}
+#visit-list{list-style:none;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;padding:0 18px;margin:0}
+.visit-stop{display:flex;align-items:center;min-height:70px;position:relative;gap:10px;padding:9px 0}
+.visit-stop+.visit-stop{border-top:1px solid #e6edf0}
+.visit-num{position:relative;height:27px;width:27px;flex-shrink:0;font-size:13px;padding:0}
+.visit-stop:not(:last-child):before{content:"";position:absolute;left:13px;top:50%;height:calc(100% + 2px);border-left:2px dotted #aed3ca}
+.visit-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.visit-name small{display:block;color:var(--muted);font-size:12px;font-weight:400;letter-spacing:0;margin-top:3px}
+.visit-edit{display:flex;gap:2px}
+.visit-edit button{display:grid;place-items:center;width:36px;height:39px;border-radius:8px;color:#365372}
+.visit-edit .ui-icon{width:18px;height:18px}
+.visit-edit .down{transform:rotate(180deg)}
+.visit-edit button:disabled{opacity:.23;cursor:default}
+#visit-footer{border-top:1px solid var(--rule);padding-block:7px 16px}
+#clear-visits{color:#875047;font-weight:550}
+#visit-footer .visit-actions{margin-top:6px;grid-template-columns:1fr 1.15fr}
+#visit-footer .visit-actions button,#browse-visits{min-height:44px}
+#optimize-visits,#browse-visits{border:1px solid var(--visit);background:var(--visit);color:white}
+#visit-footer button:disabled{background:var(--faint);color:#6a7886;border-color:var(--rule);cursor:default}
+#visit-empty{text-align:center;padding:28px 14px;overflow:auto}
+#visit-empty>.ui-icon{width:46px;height:46px;background:var(--visit-pale);color:var(--visit);padding:10px;border-radius:14px}
+#visit-empty h3{margin:14px 0 6px;font-size:17px}
+#visit-empty p{color:var(--muted);font-size:14px;line-height:1.6;word-break:keep-all}
+#browse-visits{margin:19px auto 0;padding-inline:22px}
+@media(hover:hover){
+ #open-visits:hover,.visit-pick:hover{background:#dff2ec;border-color:#96cabb}
+ #review-link:hover,.visit-edit button:enabled:hover,#show-visits:enabled:hover{background:var(--faint);color:var(--visit)}
+ #browse-visits:hover,#optimize-visits:enabled:hover{background:#0b5049}
+}
+@media(max-width:768px){
+ header .visit-actions{margin-top:8px}
+ header .visit-actions>*{min-height:37px;font-size:13px}
+ #visit-banner{top:12px;left:12px;gap:8px;max-width:calc(100% - 135px);font-size:13px}
+}
+@media(max-width:390px){
+ #visits .line,#visit-list,#visit-summary,#visit-footer{padding-inline:12px}
+ .visit-stop{gap:7px}
+ .visit-edit button{width:32px}
+ .visit-actions{gap:6px}
+ .visit-actions>*{font-size:13px;gap:4px}
+ .visit-stat strong{font-size:18px;margin-left:4px}
+}
+@media(max-width:350px){
+ .visit-actions .exit,#visit-footer .ui-icon{display:none}
+ .visit-stat>div>span{display:block;font-size:12px}
+ .visit-stat strong{margin:0}
+ .visit-pick{min-width:48px}
+ .visit-edit button{width:29px}
+}
+@media(max-height:510px) and (max-width:768px){
+ header{display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+ header .visit-actions{grid-column:1/-1;margin:0}
+ header .visit-actions>*{min-height:30px}
+}
+@media(max-height:510px){
+ #visits{max-height:96dvh}
+ #visits .line,#visit-summary,#visit-footer{padding-block:3px}
+ #visit-footer .visit-actions{margin-top:1px}
+ #visit-footer .visit-actions button{min-height:36px}
+ .visit-stop{min-height:56px;padding:4px 0}
+}
+@media(max-height:330px){
+ #visits[open]{display:block;overflow-y:auto}
+ #visit-list{overflow:visible}
+}
 </style>
 </head>
 <body data-mode="shrine">
 <svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="path-icon" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.6"/><circle cx="19" cy="6" r="2.6"/><path d="M7.6 18H17a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9.4"/></symbol>
+  <symbol id="add-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="checked-icon" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="up-icon" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></symbol>
+  <symbol id="remove-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   <symbol id="torii" viewBox="0 0 24 24"><path d="M2 4q10 3 20 0M4 7.4q8 1.7 16 0M3 12h18M7.5 8 6 21m10.5-13L18 21M12 8.3V12M4.8 21h2.4m9.6 0h2.4"/></symbol>
   <symbol id="temple" viewBox="0 0 24 24"><path d="M12 2v2M3 9q6-1 9-5 3 4 9 5H3ZM7 9q-1 3-5 4h20q-4-1-5-4M6 13v7m12-7v7M10 20v-4h4v4M3 20h18"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
@@ -289,6 +393,10 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
   <div class="modes" role="group" aria-label="장소 구분">
     <button class="view" data-mode="shrine" aria-pressed="true"><svg class="ui-icon" aria-hidden="true"><use href="#torii"/></svg>신사<span class="total"></span></button>
     <button class="view" data-mode="temple" aria-pressed="false"><svg class="ui-icon" aria-hidden="true"><use href="#temple"/></svg>사찰<span class="total"></span></button>
+  </div>
+  <div class="visit-actions">
+    <button id="open-visits" aria-haspopup="dialog" aria-controls="visits"><svg class="ui-icon" aria-hidden="true"><use href="#path-icon"/></svg>방문 목록<span id="visit-count">0</span></button>
+    <a id="review-link" href="https://gall.dcinside.com/mgallery/board/lists/?id=goshuin" target="_blank" rel="noopener noreferrer" title="고슈인 마이너 갤러리 열기 (새 탭)"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M10 14l1-4 8-8 3 3-8 8-4 1Zm7-10 3 3"/></svg>고슈인 후기 올리기<svg class="ui-icon exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
   </div>
 </header>
 <aside id="sidebar" aria-label="장소 목록과 필터">
@@ -315,10 +423,47 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
 </aside>
 <main aria-label="고슈인 지도">
   <div id="map"></div>
+  <div id="visit-banner" hidden>
+    <div><span id="visit-map-count"></span><small id="visit-map-length"></small></div>
+    <button id="leave-visits" aria-label="방문 순서 지도 닫기">닫기</button>
+  </div>
   <span id="tile-status" role="status" hidden>지도 배경을 불러오지 못했습니다.</span>
   <button hidden class="flex" id="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>전체 보기</button>
   <div role="status" id="fallback" hidden></div>
 </main>
+<dialog id="visits" aria-labelledby="visits-title">
+  <div class="line">
+    <h2 id="visits-title">방문 목록 <span id="visit-total"></span></h2>
+    <button type="button" id="close-visits" autofocus>닫기</button>
+  </div>
+  <div id="visit-empty" hidden>
+    <svg class="ui-icon" aria-hidden="true"><use href="#path-icon"/></svg>
+    <h3>방문할 곳을 골라 보세요</h3>
+    <p>목록에서 ‘＋ 담기’를 누르세요.<br>지도에서도 핀을 눌러 담을 수 있어요.</p>
+    <button id="browse-visits">장소 고르기</button>
+  </div>
+  <div id="visit-summary">
+    <div class="visit-stat">
+      <div><span>총 직선거리</span><strong id="visit-distance"></strong></div>
+      <label><input type="checkbox" id="fix-start"> 첫 장소 고정</label>
+    </div>
+    <div class="visit-meta">
+      <span id="visit-notice" role="status"></span>
+      <button id="undo-visit" hidden>되돌리기</button>
+    </div>
+  </div>
+  <ol id="visit-list" aria-label="방문 순서"></ol>
+  <div id="visit-footer">
+    <div class="visit-meta">
+      <span id="visit-tip"></span>
+      <button id="clear-visits">전체 비우기</button>
+    </div>
+    <div class="visit-actions">
+      <button id="show-visits"><svg class="ui-icon" aria-hidden="true"><use href="#map-icon"/></svg>지도에서 보기</button>
+      <button id="optimize-visits"><svg class="ui-icon" aria-hidden="true"><use href="#path-icon"/></svg>방문 순서 최적화</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="guide" aria-labelledby="guide-title">
   <div class="line"><h2 id="guide-title">고슈인 지도 안내</h2><button id="close-guide" type="button">닫기</button></div>
   <div class="guide">
@@ -326,6 +471,10 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
     <p>처음에는 모든 분류가 보입니다. 상위 버튼을 누르면 그 안의 항목이 모두 켜집니다. 작은 버튼을 누르면 해당 항목이 빠지고, 한 번 더 누르면 다시 보입니다. 상위 버튼을 다시 누르면 묶음 전체가 꺼집니다.</p>
     <p>여러 분류를 고르면 어느 하나에 속하는 곳이 모두 보입니다. 검색과 지역 조건은 그 결과에 적용합니다. 마지막 분류를 끄거나 검색·필터 결과가 없으면 현재 탭의 전체 장소가 바로 보입니다.</p>
     <p>장소 이름을 누르면 지도에서, 오른쪽 핀을 누르면 구글 지도에서 열립니다.</p>
+    <h3>방문 목록과 순서 정하기</h3>
+    <p>장소 목록에서 ‘＋ 담기’를 누르거나 지도에서 핀을 열어 방문 목록에 담으세요. 신사와 사찰을 함께 담을 수 있고, 검색이나 필터를 초기화해도 목록은 유지됩니다. 같은 브라우저에 자동 저장됩니다.</p>
+    <p>방문 목록의 화살표로 순서를 바꿀 수 있습니다. 출발지가 정해졌다면 맨 위로 옮기고 ‘첫 장소 고정’을 체크하세요. ‘방문 순서 최적화’는 출발지로 돌아오지 않는 편도 기준으로, 3~16곳은 최단 직선거리 순서로, 17곳 이상은 근사값으로 정렬합니다.</p>
+    <p>‘지도에서 보기’는 담은 장소만 방문 순서대로 표시합니다. 점선은 장소 사이의 직선입니다. 실제 교통편과 이동 시간, 순례 코스의 참배 순서는 따로 확인해 주세요.</p>
     <h3>신사 분류와 방문지 수</h3>
     <p>신사는 여러 분류에 속해도 한 번만 표시합니다. 이치노미야는 순배회 명단을 기준으로 한 나라에 여러 일궁이 있는 경우와 신일궁을 포함해 110곳을 수록했습니다. 스와 대사 네 곳처럼 실제로 따로 참배하는 곳은 각각 표시합니다.</p>
     <p>이십이사는 상칠사·중칠사·하팔사로 나뉩니다. 이세 내궁과 외궁, 가모 두 곳, 니우카와카미 세 곳을 구분해 지도에는 26곳이 표시됩니다.</p>
@@ -1308,6 +1457,299 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
     box.append(element(detail?'h3':'span',detail?'':'main-name',item.name),jp(item.ja),
       element('span','location',item.prefecture+' '+item.town),tags(item,detail));
   }
+  // Open paths. Only the sum of great-circle distances is optimized.
+  const exactLimit=16;
+  function visitKm(a,b){
+    const rad=Math.PI/180;
+    const h=Math.sin((a.lat-b.lat)*rad/2)**2+
+      Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lng-b.lng)*rad/2)**2;
+    return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
+  }
+  function pathKm(stops){
+    let km=0;
+    for(let i=1;i<stops.length;i++)km+=visitKm(stops[i-1],stops[i]);
+    return km;
+  }
+  function formatKm(km){
+    return km<1?Math.round(km*1000)+' m':
+      km.toLocaleString('ko-KR',{maximumFractionDigits:km<10?2:1})+' km';
+  }
+  function optimizeStops(stops,fixed){
+    const n=stops.length;
+    if(n<3)return stops.slice();
+    const distances=Array.from({length:n},()=>new Float64Array(n));
+    for(let i=1;i<n;i++)for(let j=0;j<i;j++){
+      distances[i][j]=distances[j][i]=visitKm(stops[i],stops[j]);
+    }
+    const order=n<=exactLimit?shortestOrder(distances,fixed):improveOrder(distances,fixed);
+    const result=order.map(i=>stops[i]);
+    // Preserve manual order on ties, and never make a selection longer.
+    return pathKm(result)+1e-8<pathKm(stops)?result:stops.slice();
+  }
+  function shortestOrder(d,fixed){
+    // cost[mask, i] is the length from i through all other stops in mask.
+    // Storing only costs keeps the 16-stop table at 8 MiB.
+    const n=d.length,full=(1<<n)-1,cost=new Float64Array((full+1)*n);
+    for(let mask=1;mask<=full;mask++){
+      for(let starts=mask;starts;starts&=starts-1){
+        const bit=starts&-starts,rest=mask^bit;
+        if(!rest)continue;
+        const i=31-Math.clz32(bit),row=d[i];
+        let best=Infinity;
+        for(let next=rest;next;next&=next-1){
+          const j=31-Math.clz32(next&-next);
+          best=Math.min(best,row[j]+cost[rest*n+j]);
+        }
+        cost[mask*n+i]=best;
+      }
+    }
+    const order=[];
+    let mask=full,last=-1;
+    while(mask){
+      let best=Infinity,pick=-1;
+      for(let bits=(fixed&&last===-1)?1:mask;bits;bits&=bits-1){
+        const i=31-Math.clz32(bits&-bits);
+        const km=cost[mask*n+i]+(last===-1?0:d[last][i]);
+        if(km<best-1e-10){best=km;pick=i}
+      }
+      order.push(pick);
+      mask^=1<<pick;
+      last=pick;
+    }
+    return order;
+  }
+  function improveOrder(d,fixed){
+    // Compare the input with nearest-neighbour paths, then use open-path 2-opt.
+    const n=d.length;
+    let order=Array.from({length:n},(_,i)=>i),shortest=0;
+    for(let i=1;i<n;i++)shortest+=d[i-1][i];
+    const trials=fixed?1:Math.min(n,32);
+    for(let k=0;k<trials;k++){
+      const path=[Math.floor(k*n/trials)],used=new Uint8Array(n);
+      used[path[0]]=1;
+      let length=0;
+      while(path.length<n){
+        const row=d[path[path.length-1]];
+        let next=-1,best=Infinity;
+        for(let i=0;i<n;i++)if(!used[i]&&row[i]<best){next=i;best=row[i]}
+        used[next]=1;
+        path.push(next);
+        length+=best;
+      }
+      if(length<shortest){order=path;shortest=length}
+    }
+    for(let pass=0;pass<Math.min(n*2,80);pass++){
+      let gain=1e-9,left=-1,right=-1;
+      for(let a=fixed?1:0;a<n-1;a++){
+        for(let b=a+1;b<n;b++){
+          const previous=order[a-1],after=order[b+1];
+          const saving=(a?d[previous][order[a]]-d[previous][order[b]]:0)+
+            (b<n-1?d[order[b]][after]-d[order[a]][after]:0);
+          if(saving>gain){gain=saving;left=a;right=b}
+        }
+      }
+      if(left<0)break;
+      while(left<right){
+        const temp=order[left];order[left++]=order[right];order[right--]=temp;
+      }
+    }
+    return order;
+  }
+
+  const visitKey='goshuin-stamp-map.visits.v1';
+  const placeKey=p=>[p.ja,p.lat,p.lng].join('|');
+  function readVisits(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(visitKey));
+      if(!Array.isArray(saved))return [];
+      const catalog=new Map(Array.from(lookup.keys(),p=>[placeKey(p),p]));
+      return Array.from(new Set(saved),key=>catalog.get(key)).filter(Boolean);
+    }catch{return []}
+  }
+  const planner=el('visits');
+  let visits=readVisits(),visitPreview=null,undoOrder=null;
+  let visitNumbers=new Map(),canStore=true;
+  function indexVisits(){
+    visitNumbers=new Map(visits.map((item,i)=>[item,i+1]));
+    el('visit-count').textContent=visits.length;
+    el('open-visits').setAttribute('aria-label','방문 목록 '+visits.length+'곳');
+  }
+  indexVisits();
+  function icon(id){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const use=document.createElementNS(svg.namespaceURI,'use');
+    svg.setAttribute('class','ui-icon');
+    svg.setAttribute('aria-hidden','true');
+    use.setAttribute('href','#'+id);
+    svg.append(use);
+    return svg;
+  }
+  function visitButton(item,compact){
+    const button=element('button','visit-pick');
+    button.refresh=()=>{
+      const n=visitNumbers.get(item);
+      const label=n?'방문 목록에서 빼기':'방문 목록에 담기';
+      button.title=item.name+' · '+label+(n?' ('+n+'번째)':'');
+      button.setAttribute('aria-label',button.title);
+      pressed(button,!!n);
+      button.replaceChildren(icon(n?'checked-icon':'add-icon'),
+        compact?(n?n+'번':'담기'):(n?n+'번째 · '+label:label));
+    };
+    button.refresh();
+    button.onclick=()=>{
+      const next=visitNumbers.has(item)?visits.filter(p=>p!==item):[...visits,item];
+      setVisits(next);
+    };
+    return button;
+  }
+  function setVisits(next,message='',undo=null){
+    visits=next;
+    undoOrder=undo;
+    indexVisits();
+    try{
+      localStorage.setItem(visitKey,JSON.stringify(visits.map(placeKey)));
+      canStore=true;
+    }catch{canStore=false}
+    document.querySelectorAll('.visit-pick').forEach(b=>b.refresh());
+    if(visitPreview){
+      if(visits.length)renderMap();else endVisitPreview();
+    }else{
+      for(const [item,marker] of markers)marker.getElement()?.classList.toggle('in-visit',visitNumbers.has(item));
+    }
+    if(planner.open)renderVisits(message);
+  }
+  function editVisit(item,action){
+    const i=visits.indexOf(item),next=visits.slice();
+    let target=i;
+    if(action==='remove'){
+      next.splice(i,1);
+      target=Math.min(i,next.length-1);
+    }else{
+      target+=action==='up'?-1:1;
+      if(target<0||target>=next.length)return;
+      [next[i],next[target]]=[next[target],next[i]];
+    }
+    setVisits(next);
+    const row=el('visit-list').children[target];
+    if(!row){el('browse-visits').focus();return}
+    const focus=row.querySelector('button.'+action+':enabled')||row.querySelector('button:enabled');
+    focus.focus({preventScroll:true});
+    row.scrollIntoView({block:'nearest'});
+  }
+  function visitRow(item,i){
+    const row=element('li','visit-stop');
+    const name=element('span','visit-name',item.name);
+    name.append(element('small','',item.prefecture+' '+item.town));
+    const actions=element('div','visit-edit');
+    for(const [action,label] of [['up','위로'],['down','아래로'],['remove','목록에서 빼기']]){
+      const button=element('button',action);
+      button.append(icon(action==='remove'?'remove-icon':'up-icon'));
+      button.title=item.name+' '+label;
+      button.setAttribute('aria-label',button.title);
+      button.disabled=(action==='up'&&i===0)||(action==='down'&&i===visits.length-1);
+      button.onclick=()=>editVisit(item,action);
+      actions.append(button);
+    }
+    row.append(element('span','visit-num',i+1),name,actions);
+    return row;
+  }
+  function renderVisits(message=''){
+    const count=visits.length;
+    el('visit-total').textContent=count+'곳';
+    el('visit-empty').hidden=!!count;
+    for(const id of ['visit-summary','visit-list','visit-footer'])el(id).hidden=!count;
+    el('visit-list').replaceChildren(...visits.map(visitRow));
+    el('visit-distance').textContent=formatKm(pathKm(visits));
+    el('visit-notice').textContent=message||(count<3?'3곳부터 방문 순서를 최적화할 수 있어요.':
+      count<=exactLimit?'장소 사이의 직선거리 합이 가장 짧은 순서를 찾습니다.':
+      '17곳부터는 가까운 곳을 우선해 순서를 근사 계산합니다.');
+    el('visit-tip').textContent=canStore?'실제 교통편과 순례 번호는 반영하지 않습니다.':'이 브라우저에서는 목록이 저장되지 않습니다.';
+    el('undo-visit').hidden=!undoOrder;
+    el('fix-start').disabled=count<3;
+    el('optimize-visits').disabled=count<3;
+    el('show-visits').disabled=!map;
+    el('show-visits').title=map?'방문 순서를 직선으로 표시':'지도를 불러오면 사용할 수 있습니다.';
+  }
+  el('open-visits').onclick=()=>{
+    renderVisits();
+    el('visit-list').scrollTop=0;
+    planner.showModal();
+  };
+  el('close-visits').onclick=()=>planner.close();
+  el('browse-visits').onclick=()=>{
+    planner.close();
+    setList(true);
+    el('scroll').scrollTop=0;
+    el('search').focus();
+  };
+  el('clear-visits').onclick=()=>{
+    if(window.confirm('방문 목록에서 '+visits.length+'곳을 모두 뺄까요?')){
+      setVisits([]);
+      el('browse-visits').focus();
+    }
+  };
+  el('optimize-visits').onclick=()=>{
+    const fixed=el('fix-start').checked,before=pathKm(visits);
+    const result=optimizeStops(visits,fixed);
+    const after=pathKm(result);
+    const label=(fixed?'첫 장소 고정 · ':'')+(visits.length>exactLimit?'근사 계산 · ':'');
+    if(after<before){
+      setVisits(result,label+formatKm(before)+' → '+formatKm(after)+' (약 '+formatKm(before-after)+' 단축)',visits);
+    }else{
+      el('visit-notice').textContent=label+(visits.length>exactLimit?
+        '더 짧은 순서를 찾지 못했습니다.':'이미 가장 짧은 순서입니다.');
+    }
+    el('visit-list').scrollTop=0;
+  };
+  el('undo-visit').onclick=()=>{
+    if(undoOrder)setVisits(undoOrder,'최적화 전 순서로 되돌렸습니다.');
+    el('optimize-visits').focus();
+  };
+  el('fix-start').onchange=()=>renderVisits();
+  // A temporary, mixed-tab view. The normal course numbers and filters stay intact.
+  el('show-visits').onclick=()=>{
+    if(!map||!visits.length)return;
+    planner.close();
+    setList(false);
+    if(!visitPreview)visitPreview={center:map.getCenter(),zoom:map.getZoom()};
+    renderMap();
+    el('leave-visits').focus({preventScroll:true});
+  };
+  function endVisitPreview(){
+    if(!visitPreview)return;
+    const old=visitPreview;
+    visitPreview=null;
+    renderMap();
+    map.setView(old.center,old.zoom,{animate:false});
+  }
+  el('leave-visits').onclick=endVisitPreview;
+  function drawVisits(){
+    el('visit-map-count').textContent='방문 순서 · '+visits.length+'곳';
+    el('visit-map-length').textContent='직선 '+formatKm(pathKm(visits));
+    routeLayer.clearLayers();
+    if(!el("line-status").hidden)el("line-status").textContent="방문 순서 지도를 닫으면 순례 코스 연결선이 다시 표시됩니다.";
+    el('map').classList.remove('with-lines');
+    if(visits.length>1){
+      const points=visits.map(p=>[p.lat,p.lng]);
+      for(const outline of [true,false]){
+        L.polyline(points,{renderer:lineRenderer,pane:'pilgrimLines',interactive:false,
+          color:outline?'white':'#11675e',weight:outline?6:3,dashArray:outline?null:'6 6',
+          smoothFactor:0,className:'visit-path'}).addTo(routeLayer);
+      }
+    }
+    visits.forEach((item,i)=>{
+      const pin=L.divIcon({className:'visit-marker',iconSize:[30,30],iconAnchor:[15,15],
+        popupAnchor:[0,-15],html:String(i+1)});
+      const label=(i+1)+'번째 · '+item.name+' ('+item.ja+')';
+      const marker=L.marker([item.lat,item.lng],{icon:pin,title:label,riseOnHover:true});
+      marker.bindPopup(()=>popup(item),{maxWidth:272,maxHeight:Math.max(90,map.getSize().y-130),
+        autoPanPaddingTopLeft:[12,75],autoPanPaddingBottomRight:[12,24]});
+      marker.addTo(layer);
+      marker.getElement().setAttribute('aria-label',label);
+    });
+    showBounds();
+  }
+
   function popup(item) {
     const card=element('div','popup-card');
     placeInfo(item,card,true);
@@ -1315,11 +1757,12 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
     if(!item.route && item.note)card.append(element('p','note',item.note));
     if(item.linkNote)card.append(element('p','note',item.linkNote));
     if(item.reference)card.append(external(element('a','ref','현지 순례 안내 ↗'),item.reference));
-    card.append(googleLink(item,false));
+    card.append(visitButton(item,false),googleLink(item,false));
     return card;
   }
   function setList(open) {
     open=Boolean(open && mobile.matches);
+    if(open&&visitPreview)endVisitPreview();
     document.body.classList.toggle('list-open',open);
     el('switch-view').setAttribute('aria-expanded',String(open));
     el('switch-view').querySelector('span').textContent=open?'지도 보기':'목록 · 필터';
@@ -1327,6 +1770,7 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
     if(!open && map)map.invalidateSize({pan:false});
   }
   function selectPlace(item) {
+    if(visitPreview)endVisitPreview();
     if (!map || !markers.has(item)) {
       window.open(googleMapsUrl(item),'_blank','noopener,noreferrer');
       return;
@@ -1344,7 +1788,7 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
       placeInfo(item,info,false);
       btn.append(dot(colorOf(item)),info);
       btn.onclick=()=>selectPlace(item);
-      line.append(btn,googleLink(item,true));
+      line.append(btn,visitButton(item,true),googleLink(item,true));
       rows.set(item,line);
       list.append(line);
     }
@@ -1476,6 +1920,7 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
     if(!editing)el('search').value='';
   }
   function render(editing=false){
+    visitPreview=null;
     let f=filters[mode];
     const words=f.text.normalize('NFKC').trim().replace(/(제|第)\s+(\d+)/g,'$1$2').replace(/(\d+)\s+(번|番)/g,'$1$2').split(/\s+/).map(normalize).filter(Boolean);
     const iseSearch=/오이세마이리|이세신궁|이세참배|곤고쇼|금강증사|お伊勢|伊勢神宮|伊勢参り|金剛[證証]寺/.test(normalize(f.text));
@@ -1539,11 +1984,15 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
     else if(visible.length && map)setList(false);
   };
   // Only modify the line layer. Keep the user's center, zoom and selected pin.
-  el('show-lines').onchange=event=>{filters[mode].lines=event.target.checked;syncLines()};
+  el('show-lines').onchange=event=>{
+    filters[mode].lines=event.target.checked;
+    if(visitPreview)endVisitPreview();else syncLines();
+  };
   el('switch-view').onclick=()=>setList(!document.body.classList.contains('list-open'));
   el('apply').onclick=()=>setList(false);
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&!el('guide').open&&event.target!==el('search')){
+    if(event.key==='Escape'&&!el('guide').open&&!planner.open&&event.target!==el('search')){
+      if(visitPreview){endVisitPreview();return}
       if(el('regions').open)el('regions').open=false;
       else setList(false);
     }
@@ -1575,10 +2024,12 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
     if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)el('guide').close();
   });
   function showBounds() {
-    if(!map||!visible.length)return;
+    const points=visitPreview?visits:visible;
+    if(!map||!points.length)return;
     const h=map.getSize().y;
-    map.fitBounds(visible.map(i=>[i.lat,i.lng]),{
-      paddingTopLeft:[25,h<250?27:64],paddingBottomRight:[29,h<250?25:40],maxZoom:15,animate:false
+    map.fitBounds(points.map(i=>[i.lat,i.lng]),{
+      paddingTopLeft:[25,visitPreview?Math.min(90,h*0.35):h<250?27:64],
+      paddingBottomRight:visitPreview?[70,48]:[29,h<250?25:40],maxZoom:15,animate:false
     });
   }
   el('fit').onclick=()=>{if(map){map.closePopup();showBounds()}};
@@ -1654,6 +2105,8 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
     markers.clear();
     el('fit').hidden=false;
     el('fallback').hidden=true;
+    el('visit-banner').hidden=!visitPreview;
+    if(visitPreview){drawVisits();return}
     for(const item of visible){
       const n=routeNumber(item);
       const pin=element('span','pin'+(n?' number':''));
@@ -1677,6 +2130,7 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
       markers.set(item,marker);
       marker.addTo(layer);
       marker.getElement()?.setAttribute('aria-label',label);
+      if(visitNumbers.has(item))marker.getElement()?.classList.add('in-visit');
     }
     showBounds();
     syncLines();
@@ -1704,6 +2158,7 @@ body[data-mode="shrine"] .group-line{grid-template-columns:184px minmax(0,1fr) m
     layer=L.layerGroup().addTo(map);
     setupLines();
     map.on('zoomend',setDensity);
+    if(planner.open)renderVisits();
     renderMap();
   }
   mobile.addEventListener('change',()=>{
